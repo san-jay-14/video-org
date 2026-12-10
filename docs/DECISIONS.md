@@ -14,3 +14,9 @@ One line each: date, decision, reason.
 - 2026-12-10 | `typecheck` runs `next typegen` first | `LayoutProps` and route types are generated, so a clean checkout can't typecheck without it.
 - 2026-12-10 | Env files are loaded with `node --env-file` and `process.loadEnvFile`, no dotenv | Built into Node 20.12+.
 - 2026-12-11 | Types generated through the Management API (`npm run gen-types`); `.gitattributes` forces LF | No CLI installed; Windows checkouts were warning about CRLF.
+- 2026-12-11 | Library filtering (tab, search, collection) and counts are computed in memory from one cached query of ads with a finished version | Small team and a few hundred ads at most; avoids extra views or migrations. Revisit past ~1000 ads.
+- 2026-12-11 | Logout uses `signOut({ scope: "local" })` | Global scope would revoke the same user's sessions on other devices, and the e2e saved session.
+- 2026-12-11 | Test fixes, not weakened checks: alert locator scoped to the form (Next's route announcer is also role=alert); AC-05 waits for the tab navigation before typing; `getByRole("textbox")` instead of `getByLabel("Name")` | The locators were ambiguous; assertions are unchanged.
+- 2026-12-11 | Login shows "Could not reach the server" for retryable network errors | A transient connection reset was being reported as a wrong password.
+- 2026-12-11 | Popover shadow, thin border and no overlay blur applied to the shared shadcn components | DESIGN section 1: shadow only on popovers, no decorative effects.
+- 2026-12-11 | Upload button, empty-state upload action and the R2-aware ad delete arrive in Phase 4 | They depend on the upload dialog and API routes.

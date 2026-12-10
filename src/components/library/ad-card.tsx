@@ -1,0 +1,151 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { MoreHorizontal } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import type { CollectionSummary, LibraryAd } from "@/lib/library";
+import { relativeTime } from "@/lib/relative-time";
+import { STATUSES, isStatus } from "@/lib/status";
+import { getBrowserClient } from "@/lib/supabase/browser";
+import { ConfirmDialog } from "./confirm-dialog";
+import { FrameImage } from "./frame-image";
+import { NameDialog } from "./name-dialog";
+import { StatusBadge } from "./status-badge";
+
+const NONE = "none";
+
+export function AdCard({
+  ad,
+  thumbUrl,
+  collections,
+}: {
+  ad: LibraryAd;
+  thumbUrl?: string;
+  collections: CollectionSummary[];
+}) {
+  const router = useRouter();
+  const supabase = getBrowserClient();
+  const [renaming, setRenaming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  async function update(values: { title?: string; status?: LibraryAd["status"]; collection_id?: string | null }) {
+    const { error } = await supabase.from("ads").update(values).eq("id", ad.id);
+    if (error) return toast.error("Could not save the change.");
+    router.refresh();
+    return true;
+  }
+
+  async function rename(title: string) {
+    if (await update({ title })) setRenaming(false);
+  }
+
+  async function remove() {
+    const { error } = await supabase.from("ads").delete().eq("id", ad.id);
+    if (error) return toast.error("Could not delete the ad.");
+    toast.success("Ad deleted.");
+    router.refresh();
+  }
+
+  return (
+    <div className="group relative rounded-lg border bg-background transition-colors hover:border-border-strong">
+      <Link href={`/ads/${ad.id}`} className="block rounded-lg">
+        <FrameImage src={thumbUrl} className="rounded-t-lg" />
+        <div className="flex flex-col gap-2 p-3">
+          <h3 className="truncate font-medium">{ad.title}</h3>
+          <div className="flex items-center gap-2">
+            <StatusBadge status={ad.status} />
+            <span className="truncate text-xs text-muted-foreground" suppressHydrationWarning>
+              v{ad.latestVersion} · {relativeTime(ad.createdAt)}
+            </span>
+          </div>
+          <p className="truncate text-xs text-muted-foreground">{ad.collectionName ?? "No collection"}</p>
+        </div>
+      </Link>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            aria-label={`Actions for ${ad.title}`}
+            className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 max-lg:opacity-100"
+          >
+            <MoreHorizontal />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-48">
+          <DropdownMenuItem onSelect={() => setRenaming(true)}>Rename</DropdownMenuItem>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>Change status</DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <DropdownMenuRadioGroup
+                value={ad.status}
+                onValueChange={(value) => isStatus(value) && update({ status: value })}
+              >
+                {STATUSES.map((s) => (
+                  <DropdownMenuRadioItem key={s.value} value={s.value}>
+                    {s.label}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>Move to collection</DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <DropdownMenuRadioGroup
+                value={ad.collectionId ?? NONE}
+                onValueChange={(value) => update({ collection_id: value === NONE ? null : value })}
+              >
+                <DropdownMenuRadioItem value={NONE}>No collection</DropdownMenuRadioItem>
+                {collections.map((c) => (
+                  <DropdownMenuRadioItem key={c.id} value={c.id}>
+                    {c.name}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+          <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
+            Delete
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      {renaming && (
+        <NameDialog
+          open
+          onOpenChange={setRenaming}
+          title="Rename ad"
+          label="Title"
+          initial={ad.title}
+          submitLabel="Rename"
+          maxLength={120}
+          onSubmit={rename}
+        />
+      )}
+      <ConfirmDialog
+        open={deleting}
+        onOpenChange={setDeleting}
+        title={`Delete "${ad.title}"?`}
+        description="This removes every version, the video files and all comments. It cannot be undone."
+        confirmLabel="Delete ad"
+        onConfirm={remove}
+      />
+    </div>
+  );
+}
