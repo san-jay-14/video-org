@@ -10,6 +10,8 @@ export default defineConfig({
   testDir: "tests",
   fullyParallel: false,
   workers: 1,
+  // Supabase and R2 are remote; a single round trip from CI or a laptop can take a second.
+  expect: { timeout: 15_000 },
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: `http://localhost:${port}`,
@@ -18,11 +20,12 @@ export default defineConfig({
     viewport: { width: 1440, height: 900 },
   },
   projects: [
-    { name: "setup", testDir: "tests/e2e", testMatch: /auth\.setup\.ts/ },
+    { name: "setup", testDir: "tests/e2e", testMatch: /auth\.setup\.ts/, teardown: "cleanup" },
+    { name: "cleanup", testDir: "tests/e2e", testMatch: /cleanup\.teardown\.ts/ },
     {
       name: "e2e",
       testDir: "tests/e2e",
-      testIgnore: /auth\.setup\.ts/,
+      testIgnore: /(auth\.setup|cleanup\.teardown)\.ts/,
       use: { storageState },
       dependencies: ["setup"],
     },

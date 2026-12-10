@@ -54,8 +54,8 @@ export function AdCard({
   }
 
   async function remove() {
-    const { error } = await supabase.from("ads").delete().eq("id", ad.id);
-    if (error) return toast.error("Could not delete the ad.");
+    const res = await fetch(`/api/ads/${ad.id}`, { method: "DELETE" });
+    if (!res.ok) return toast.error("Could not delete the ad.");
     toast.success("Ad deleted.");
     router.refresh();
   }

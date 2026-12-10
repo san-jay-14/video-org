@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { UploadProvider } from "@/components/upload/upload-provider";
 import { AppShell } from "@/components/shell/app-shell";
 import { getCollections, getVisibleAds } from "@/lib/library";
 import { createClient } from "@/lib/supabase/server";
@@ -17,13 +18,19 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   ]);
 
   return (
-    <AppShell
-      appName={process.env.NEXT_PUBLIC_APP_NAME ?? "Videorg"}
+    <UploadProvider
       collections={collections}
-      total={ads.length}
-      user={{ name: profile?.display_name ?? user.email ?? "", email: user.email ?? "" }}
+      ads={ads.map(({ id, title }) => ({ id, title }))}
+      maxMb={Number(process.env.MAX_UPLOAD_MB)}
     >
-      {children}
-    </AppShell>
+      <AppShell
+        appName={process.env.NEXT_PUBLIC_APP_NAME ?? "Videorg"}
+        collections={collections}
+        total={ads.length}
+        user={{ name: profile?.display_name ?? user.email ?? "", email: user.email ?? "" }}
+      >
+        {children}
+      </AppShell>
+    </UploadProvider>
   );
 }

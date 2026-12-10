@@ -1,3 +1,4 @@
+import { UploadButton } from "@/components/upload/upload-provider";
 import { AdCard } from "@/components/library/ad-card";
 import { LibraryTabs } from "@/components/library/library-tabs";
 import { getCollections, getVisibleAds, signFrames } from "@/lib/library";
@@ -43,9 +44,12 @@ export async function LibraryPage({ collection, searchParams }: Props) {
           ))}
         </div>
       ) : (
-        <p className="py-16 text-center text-muted-foreground">
-          {scoped.length ? "No ads match your filters." : "No ads here yet."}
-        </p>
+        <div className="flex flex-col items-center gap-4 py-16 text-center">
+          <p className="text-muted-foreground">
+            {scoped.length ? "No ads match your filters." : "No ads here yet."}
+          </p>
+          {!scoped.length && <UploadButton />}
+        </div>
       )}
     </div>
   );

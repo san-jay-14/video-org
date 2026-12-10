@@ -20,3 +20,10 @@ One line each: date, decision, reason.
 - 2026-12-11 | Login shows "Could not reach the server" for retryable network errors | A transient connection reset was being reported as a wrong password.
 - 2026-12-11 | Popover shadow, thin border and no overlay blur applied to the shared shadcn components | DESIGN section 1: shadow only on popovers, no decorative effects.
 - 2026-12-11 | Upload button, empty-state upload action and the R2-aware ad delete arrive in Phase 4 | They depend on the upload dialog and API routes.
+- 2026-12-11 | Presign purges abandoned uploads in `after()`, not before responding | Every Supabase round trip costs ~0.5 s from the dev machine; the purge doesn't need to block the user.
+- 2026-12-11 | Playwright `expect` timeout is 15 s (was 5 s) | Real remote services: one upload takes ~7 s end to end. No test sleeps were added.
+- 2026-12-11 | Delete tests wait for the DELETE response and for the dialog to close before asserting a card is gone | Radix marks the page aria-hidden while a dialog is open, so `getByRole` found zero cards and the assertion passed before the server had finished. Found as an intermittent AC-07 failure; the app was correct.
+- 2026-12-11 | `cleanupRows` (database only) is used by specs that never upload; specs that upload use `cleanupAll`, which runs `scripts/cleanup-e2e.mjs` | The first version left 8 test videos in R2. They were verified to be unreferenced (zero ads in the database) and removed.
+- 2026-12-11 | The cleanup teardown runs the script in a child process | Playwright loads tests as CommonJS and can't import the ESM script.
+- 2026-12-11 | If a video can't be decoded in the browser the upload is refused with a message | The thumbnail and duration are read client-side; a file Chrome can't decode wouldn't play in the review page either.
+- 2026-12-11 | `/ads/[id]` is a placeholder (title and version number) until Phase 5 | Needed as the post-upload redirect target.

@@ -31,10 +31,14 @@ test("AC-04 create, rename and delete a collection; its ads survive", async ({ p
   await page.getByRole("menuitem", { name: "Delete" }).click();
   await expect(page.getByRole("alertdialog")).toContainText("The ads in this collection are kept");
   await page.getByRole("button", { name: "Delete collection" }).click();
+  // The page is aria-hidden while the dialog closes, so wait for the dialog before trusting a count of 0.
+  await expect(page.getByRole("alertdialog")).toBeHidden();
   await expect(sidebar(page).getByRole("link", { name: new RegExp(`${PREFIX} Autumn`) })).toHaveCount(0);
 
-  const { data: ad } = await service.from("ads").select("collection_id").eq("id", adId).single();
-  expect(ad!.collection_id).toBeNull();
+  await expect
+    .poll(async () => (await service.from("ads").select("collection_id").eq("id", adId).single()).data?.collection_id)
+    .toBeNull();
+  expect((await service.from("collections").select("id").eq("name", `${PREFIX} Autumn`)).data).toEqual([]);
   await page.goto("/");
   await expect(card(page, `${PREFIX} Survivor`)).toBeVisible();
 });
@@ -117,7 +121,12 @@ test("deleting an ad removes it from the library", async ({ page }) => {
   await page.goto(`/?q=${PREFIX}`);
   await page.getByRole("button", { name: `Actions for ${PREFIX} Doomed` }).click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
-  await page.getByRole("button", { name: "Delete ad" }).click();
+  const [response] = await Promise.all([
+    page.waitForResponse((r) => r.request().method() === "DELETE" && r.url().includes("/api/ads/")),
+    page.getByRole("button", { name: "Delete ad" }).click(),
+  ]);
+  expect(response.status()).toBe(200);
+  await expect(page.getByRole("alertdialog")).toBeHidden();
   await expect(card(page, `${PREFIX} Doomed`)).toHaveCount(0);
 });
 

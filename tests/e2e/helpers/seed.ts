@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { serviceClient } from "./supabase";
 
 const service = serviceClient();
@@ -43,4 +44,9 @@ export async function uploadFrame(path: string, jpeg: Buffer) {
 export async function cleanupRows() {
   await service.from("ads").delete().like("title", `${PREFIX}%`);
   await service.from("collections").delete().like("name", `${PREFIX}%`);
+}
+
+/** Rows plus R2 videos and Storage images. Use after tests that upload; cleanupRows only knows the database. */
+export function cleanupAll() {
+  execFileSync(process.execPath, ["scripts/cleanup-e2e.mjs"], { stdio: "ignore" });
 }

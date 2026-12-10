@@ -6,6 +6,7 @@ import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { CollectionSummary } from "@/lib/library";
+import { UploadButton } from "@/components/upload/upload-provider";
 import { SearchBox } from "./search-box";
 import { SidebarNav } from "./sidebar-nav";
 import { UserMenu } from "./user-menu";
@@ -48,7 +49,8 @@ export function AppShell({ appName, collections, total, user, children }: Props)
             </SheetContent>
           </Sheet>
           <SearchBox />
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-3">
+            <UploadButton />
             <UserMenu name={user.name} email={user.email} />
           </div>
         </header>
