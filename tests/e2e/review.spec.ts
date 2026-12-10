@@ -261,3 +261,28 @@ test("AC-18 notes, resolves and deletes reach another session within 2 s", async
   await second.close();
   expect(versionId).toBeTruthy();
 });
+
+test("switching versions shows that version's video and notes", async ({ page }) => {
+  const { adId, versionId } = await seedVideoAd(`${PREFIX} Two versions`);
+  const other = await otherUserId();
+  await seedComment({ versionId, authorId: other, body: "Only on version one", timestampSec: 1 });
+  const { data: v1 } = await service.from("versions").select("video_key").eq("id", versionId).single();
+  await service.from("versions").insert({
+    ad_id: adId,
+    number: 2,
+    video_key: v1!.video_key,
+    content_type: "video/webm",
+    duration_sec: 8,
+    ready_at: new Date().toISOString(),
+  });
+
+  await page.goto(`/ads/${adId}`);
+  await expect(page.getByRole("combobox", { name: "Version" })).toHaveText("v2");
+  await expect(page.getByText("No notes yet. Press C while watching to add one.")).toBeVisible();
+
+  await page.getByRole("combobox", { name: "Version" }).click();
+  await page.getByRole("option", { name: "v1" }).click();
+  await expect(page).toHaveURL(/\?v=1$/);
+  await expect(row(page, "Only on version one")).toBeVisible();
+  await readyVideo(page);
+});

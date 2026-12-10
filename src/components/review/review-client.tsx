@@ -4,14 +4,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
-import { StatusBadge } from "@/components/library/status-badge";
 import { UploadButton } from "@/components/upload/upload-provider";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { captureFrame } from "@/lib/capture-frame";
 import { selectThreads, type Comment } from "@/lib/comments-reducer";
-import type { AdStatus } from "@/lib/status";
+import { getBrowserClient } from "@/lib/supabase/browser";
+import { STATUSES, isStatus, type AdStatus } from "@/lib/status";
+import { toast } from "sonner";
 import type { CommentActions } from "./comment-item";
+import { ExportDialog } from "./export-dialog";
 import { CommentsPanel, type Filter } from "./comments-panel";
 import type { Draft } from "./composer";
 import { Player, type Marker, type PlayerHandle } from "./player";
@@ -45,6 +48,20 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
   const [draft, setDraft] = useState<Draft | null>(null);
   const draftRef = useRef<Draft | null>(null);
   const [lightbox, setLightbox] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [status, setStatus] = useState(ad.status);
+
+  async function changeStatus(next: AdStatus) {
+    const previous = status;
+    setStatus(next);
+    const { error } = await getBrowserClient().from("ads").update({ status: next }).eq("id", ad.id);
+    if (error) {
+      setStatus(previous);
+      toast.error("Could not save the change.");
+      return;
+    }
+    router.refresh();
+  }
 
   const threads = useMemo(() => selectThreads(comments), [comments]);
   const markers = useMemo<Marker[]>(
@@ -63,6 +80,11 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
     // Playback moving on ends a deep-link or marker highlight.
     if (!player.current?.getVideo()?.paused) setFocusId(null);
   }, []);
+
+  const exportDetails = useMemo(
+    () => ({ title: ad.title, version: version.number, status, durationSec: version.durationSec }),
+    [ad.title, version.number, status, version.durationSec],
+  );
 
   const onMarkerClick = useCallback((id: string) => setFocusId(id), []);
 
@@ -193,8 +215,22 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
             ))}
           </SelectContent>
         </Select>
-        <StatusBadge status={ad.status} className="whitespace-nowrap" />
-        <div className="ml-auto">
+        <Select value={status} onValueChange={(value) => isStatus(value) && changeStatus(value)}>
+          <SelectTrigger size="sm" aria-label="Status" className="w-32">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {STATUSES.map((s) => (
+              <SelectItem key={s.value} value={s.value}>
+                {s.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <div className="ml-auto flex items-center gap-2">
+          <Button variant="outline" onClick={() => setExporting(true)}>
+            Export
+          </Button>
           <UploadButton adId={ad.id} label="New version" variant="outline" />
         </div>
       </div>
@@ -225,6 +261,13 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
           onSubmitDraft={submitDraft}
         />
       </div>
+
+      <ExportDialog
+        open={exporting}
+        onOpenChange={setExporting}
+        details={exportDetails}
+        comments={comments}
+      />
 
       <Dialog open={lightbox !== null} onOpenChange={(open) => !open && setLightbox(null)}>
         <DialogContent className="max-w-[min(90vw,1280px)] gap-0 p-2 sm:max-w-[min(90vw,1280px)]">

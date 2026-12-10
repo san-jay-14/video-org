@@ -15,6 +15,7 @@
 - Phase 4: done. 38 e2e tests green three runs in a row, incl. real R2 uploads (AC-07 to AC-11), 401 on every API route, server-side validation, purge of abandoned uploads. Cleanup runs as Playwright teardown.
 
 - Phase 5: done. Review page, optimistic comments, realtime. AC-12 to AC-19 green. Perf budgets passed 3 runs in a row at 50 and 300 comments: playback long tasks 0, player renders 0 (budget 2), typing long tasks 0; AC-15 under 150 ms with a 1.5 s delayed insert; AC-18 observed 399 to 984 ms (budget 2000).
+- Phase 6: done. Status select, export dialog (Claude prompt and plain text, resolved filter, copy, download), version switching. AC-20 exact-format unit tests (11) plus dialog e2e.
 
 ## Blockers
 None.

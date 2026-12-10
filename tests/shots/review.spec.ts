@@ -75,6 +75,16 @@ for (const size of SIZES) {
       await shoot(page, size.name, "review-lightbox");
     });
 
+    test("export", async ({ page }) => {
+      await page.goto(`/ads/${full.adId}`);
+      await page.getByRole("button", { name: "Export" }).click();
+      await page.getByRole("textbox", { name: "Export preview" }).waitFor();
+      await shoot(page, size.name, "export-claude");
+      await page.getByRole("tab", { name: "Plain text" }).click();
+      await page.getByRole("checkbox", { name: "Include resolved" }).click();
+      await shoot(page, size.name, "export-plain");
+    });
+
     test("review empty", async ({ page }) => {
       await page.goto(`/ads/${empty.adId}`);
       await page.getByText("No notes yet. Press C while watching to add one.").waitFor();
