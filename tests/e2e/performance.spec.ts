@@ -79,3 +79,46 @@ for (const count of [50, 300]) {
     });
   });
 }
+
+test.describe("300 comments, navigation and scrubbing", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__longtasks = [];
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) window.__longtasks.push(entry.duration);
+      }).observe({ type: "longtask", buffered: false });
+    });
+  });
+
+  test("opening the review page shows all comments in under 1.5 s", async ({ page }) => {
+    const { adId, versionId } = await seedVideoAd(`${PREFIX} Perf open`);
+    await seedComments(versionId, 300);
+    await page.goto("/");
+    const started = Date.now();
+    await page.goto(`/ads/${adId}`);
+    await expect(page.locator("li[id^=comment-]")).toHaveCount(300);
+    const elapsed = Date.now() - started;
+    console.log(`PERF open with 300 comments: ${elapsed} ms`);
+    expect(elapsed).toBeLessThan(1500);
+  });
+
+  test("dragging the playhead across the bar has no long tasks", async ({ page }) => {
+    const { adId, versionId } = await seedVideoAd(`${PREFIX} Perf scrub`);
+    await seedComments(versionId, 300);
+    await page.goto(`/ads/${adId}`);
+    await expect.poll(() => page.evaluate(() => document.querySelector("video")!.readyState)).toBeGreaterThanOrEqual(3);
+    await expect(page.locator("li[id^=comment-]")).toHaveCount(300);
+    await page.waitForTimeout(1500);
+
+    const box = (await page.getByRole("slider", { name: "Seek" }).boundingBox())!;
+    const y = box.y + box.height / 2;
+    await page.evaluate(() => (window.__longtasks = []));
+    await page.mouse.move(box.x + 2, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 30; i++) await page.mouse.move(box.x + 2 + ((box.width - 4) * i) / 30, y);
+    await page.mouse.up();
+    const over = (await longTasks(page)).filter((d) => d > 50);
+    console.log(`PERF scrub 30 steps: long tasks=${over.length}`);
+    expect(over).toEqual([]);
+  });
+});

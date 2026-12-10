@@ -135,6 +135,8 @@ function PlayerImpl({ versionId, initialUrl, durationHint, markers, startAt, onA
     video.addEventListener("durationchange", paint);
     video.addEventListener("volumechange", onVolume);
     if (video.readyState >= 1) onMetadata();
+    // The browser may have failed to load the video before React attached its error handler.
+    if (video.error) void onError();
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();

@@ -15,32 +15,32 @@ export default async function AdPage(props: PageProps<"/ads/[id]">) {
   const query = await props.searchParams;
   const supabase = await createClient();
 
-  const [{ data: ad }, { data: auth }] = await Promise.all([
+  // One batch of independent requests; the comments of every version come with it and the right one is picked below.
+  const { data: auth } = await supabase.auth.getClaims();
+  const [{ data: ad }, { data: allRows }, { data: profiles }] = await Promise.all([
     supabase
       .from("ads")
       .select("id, title, status, collection:collections(id, name), versions(id, number, duration_sec, video_key, ready_at)")
       .eq("id", id)
       .maybeSingle(),
-    supabase.auth.getUser(),
+    supabase.from("comments").select("*, version:versions!inner(ad_id)").eq("version.ad_id", id),
+    supabase.from("profiles").select("id, display_name"),
   ]);
   const versions = (ad?.versions ?? []).filter((v) => v.ready_at).sort((a, b) => a.number - b.number);
-  if (!ad || !auth.user || !versions.length) notFound();
+  if (!ad || !auth?.claims || !versions.length) notFound();
 
   const wanted = number(query.v);
   const version = versions.find((v) => v.number === wanted) ?? versions[versions.length - 1];
 
-  const [{ data: rows }, { data: profiles }, videoUrl] = await Promise.all([
-    supabase.from("comments").select("*").eq("version_id", version.id),
-    supabase.from("profiles").select("id, display_name"),
-    presignGet(version.video_key),
-  ]);
+  const rows = (allRows ?? []).filter((row) => row.version_id === version.id);
+  const videoUrl = await presignGet(version.video_key);
 
   const names = Object.fromEntries((profiles ?? []).map((p) => [p.id, p.display_name]));
-  const paths = (rows ?? []).map((r) => r.frame_path).filter((p): p is string => !!p);
+  const paths = rows.map((r) => r.frame_path).filter((p): p is string => !!p);
   const { data: signed } = paths.length ? await supabase.storage.from("frames").createSignedUrls(paths, 3600) : { data: [] };
   const urls = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]));
 
-  const comments: Comment[] = (rows ?? []).map((row) => ({
+  const comments: Comment[] = rows.map((row) => ({
     id: row.id,
     versionId: row.version_id,
     parentId: row.parent_id,
@@ -66,7 +66,7 @@ export default async function AdPage(props: PageProps<"/ads/[id]">) {
       versions={versions.map((v) => ({ id: v.id, number: v.number }))}
       version={{ id: version.id, number: version.number, videoUrl, durationSec: Number(version.duration_sec ?? 0) }}
       initialComments={comments}
-      me={{ id: auth.user.id, name: names[auth.user.id] ?? auth.user.email ?? "" }}
+      me={{ id: auth.claims.sub, name: names[auth.claims.sub] ?? auth.claims.email ?? "" }}
       names={names}
       start={{ t: t !== null && t >= 0 ? t : null, c: c ?? null }}
     />

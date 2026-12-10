@@ -19,9 +19,12 @@ export function LibraryTabs() {
   return (
     <Tabs value={params.get("status") ?? "all"} onValueChange={onChange}>
       <TabsList variant="line" aria-label="Filter by status">
-        <TabsTrigger value="all">All</TabsTrigger>
+        {/* There are no tab panels, so the default aria-controls would point at nothing. */}
+        <TabsTrigger value="all" aria-controls={undefined}>
+          All
+        </TabsTrigger>
         {STATUSES.map((s) => (
-          <TabsTrigger key={s.value} value={s.value}>
+          <TabsTrigger key={s.value} value={s.value} aria-controls={undefined}>
             {s.tab}
           </TabsTrigger>
         ))}

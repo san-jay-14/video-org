@@ -6,13 +6,12 @@ import { createClient } from "@/lib/supabase/server";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims;
   if (!user) redirect("/login");
 
   const [{ data: profile }, collections, ads] = await Promise.all([
-    supabase.from("profiles").select("display_name").eq("id", user.id).single(),
+    supabase.from("profiles").select("display_name").eq("id", user.sub).single(),
     getCollections(),
     getVisibleAds(),
   ]);

@@ -24,11 +24,9 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label="Account menu"
-        className="rounded-full"
-      >
-        <Avatar>
+      <DropdownMenuTrigger className="rounded-full">
+        <span className="sr-only">Account menu</span>
+        <Avatar aria-hidden>
           <AvatarFallback className="bg-brand-subtle text-xs font-medium text-brand">
             {initials(name)}
           </AvatarFallback>

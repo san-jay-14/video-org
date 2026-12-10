@@ -22,9 +22,9 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Verifies the token locally and refreshes it when it has expired; no round trip to Supabase for a valid session.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims;
 
   const { pathname } = request.nextUrl;
   // API routes answer 401 themselves.

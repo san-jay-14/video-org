@@ -62,8 +62,12 @@ function ExportBody({ details, comments }: Pick<Props, "details" | "comments">) 
     <div className="flex flex-col gap-4">
       <Tabs value={format} onValueChange={(value) => setFormat(value as "claude" | "plain")}>
         <TabsList className="w-full">
-          <TabsTrigger value="claude">Claude prompt</TabsTrigger>
-          <TabsTrigger value="plain">Plain text</TabsTrigger>
+          <TabsTrigger value="claude" aria-controls={undefined}>
+            Claude prompt
+          </TabsTrigger>
+          <TabsTrigger value="plain" aria-controls={undefined}>
+            Plain text
+          </TabsTrigger>
         </TabsList>
       </Tabs>
 

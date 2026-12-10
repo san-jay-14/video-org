@@ -179,8 +179,10 @@ export function UploadForm({ collections, ads, maxMb, presetAdId, onDone }: Prop
 
       <Tabs value={mode} onValueChange={(value) => setMode(value as UploadTarget["mode"])}>
         <TabsList aria-label="Upload as" className="w-full">
-          <TabsTrigger value="new">New ad</TabsTrigger>
-          <TabsTrigger value="version" disabled={!ads.length}>
+          <TabsTrigger value="new" aria-controls={undefined}>
+            New ad
+          </TabsTrigger>
+          <TabsTrigger value="version" disabled={!ads.length} aria-controls={undefined}>
             New version
           </TabsTrigger>
         </TabsList>
