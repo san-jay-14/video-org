@@ -71,7 +71,7 @@ test("AC-09 a new version is v2 of the same ad and opens on it", async ({ page }
   await dialog(page).getByRole("button", { name: "Upload", exact: true }).click();
 
   await expect(page).toHaveURL(/\?v=2$/);
-  await expect(page.getByText("Version 2")).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Version" })).toHaveText("v2");
   const ad = await adByTitle(`${PREFIX} Versioned`);
   expect(ad.versions.map((v) => v.number).sort()).toEqual([1, 2]);
   expect(ad.versions.every((v) => v.ready_at)).toBe(true);

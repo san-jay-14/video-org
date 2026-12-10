@@ -11,10 +11,11 @@
     "test:unit": "vitest run",
     "test:e2e": "playwright test --project=e2e",
     "shots": "playwright test --project=shots",
-    "verify": "npm run typecheck && npm run lint && npm run test:unit && npm run build && npm run test:e2e",
+    "verify": "npm run typecheck && npm run lint && npm run test:unit && npm run build:e2e && npm run test:e2e",
     "check-env": "node --env-file=.env.local scripts/check-env.mjs",
     "cleanup:e2e": "node --env-file=.env.local scripts/cleanup-e2e.mjs",
-    "gen-types": "node --env-file=.env.local scripts/gen-types.mjs"
+    "gen-types": "node --env-file=.env.local scripts/gen-types.mjs",
+    "build:e2e": "node --env-file=.env.e2e node_modules/next/dist/bin/next build"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1188.0",

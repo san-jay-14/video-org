@@ -27,3 +27,9 @@ One line each: date, decision, reason.
 - 2026-12-11 | The cleanup teardown runs the script in a child process | Playwright loads tests as CommonJS and can't import the ESM script.
 - 2026-12-11 | If a video can't be decoded in the browser the upload is refused with a message | The thumbnail and duration are read client-side; a file Chrome can't decode wouldn't play in the review page either.
 - 2026-12-11 | `/ads/[id]` is a placeholder (title and version number) until Phase 5 | Needed as the post-upload redirect target.
+- 2026-12-11 | The `/ads/[id]` placeholder was replaced by the review page (server component loads ad, comments, names, signed frames and video URL; client owns playback and comments) | Phase 5.
+- 2026-12-11 | Comment frames are uploaded once and never with `upsert` | The `frames` bucket policies allow insert, select and delete only, so a repeat upload of the same path is refused. A retry after a failed insert skips the upload it already did. Found by AC-16.
+- 2026-12-11 | Realtime `DELETE` events are applied by id without a filter | Postgres can't filter delete events by column; ids of other versions are not in local state, so they are ignored.
+- 2026-12-11 | The page does not restore playback position when the video url expires beyond one retry | The player fetches one fresh url on a media error and then shows an error message; links last an hour.
+- 2026-12-11 | `npm run build:e2e` builds with `NEXT_PUBLIC_E2E_METRICS=1` (from the committed `.env.e2e`) and `verify` uses it; `npm run build` has no flag | The render counter exists only in builds made for the tests, never in a deploy.
+- 2026-12-11 | Timeline fill uses an inline `transform: scaleX()` and not Tailwind `scale-x-*` | Tailwind 4 sets the separate CSS `scale` property, which multiplies with the transform and kept the fill at zero. Found in the screenshot review.

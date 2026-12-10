@@ -1,4 +1,6 @@
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { r2Put } from "./r2";
 import { serviceClient } from "./supabase";
 
 const service = serviceClient();
@@ -34,6 +36,54 @@ export async function seedAd(opts: {
   });
   if (versionError) throw versionError;
   return ad.id;
+}
+
+const sample = () => readFileSync("tests/fixtures/sample.webm");
+
+/** An ad whose version has the real 8 s sample video in R2, so the review page can play it. */
+export async function seedVideoAd(title: string) {
+  const adId = await seedAd({ title });
+  const { data: version, error } = await service.from("versions").select("id").eq("ad_id", adId).single();
+  if (error) throw error;
+  const key = `${PREFIX}/video-${version.id}.webm`;
+  await r2Put(key, sample(), "video/webm");
+  await service.from("versions").update({ video_key: key }).eq("id", version.id);
+  return { adId, versionId: version.id };
+}
+
+/** Another teammate to author comments the e2e user may not edit. */
+export async function otherUserId() {
+  const { data: profiles, error } = await service.from("profiles").select("id");
+  if (error) throw error;
+  const { data: users } = await service.auth.admin.listUsers();
+  const mine = users.users.find((u) => u.email === process.env.E2E_EMAIL)!.id;
+  return profiles.find((p) => p.id !== mine)!.id;
+}
+
+export async function seedComment(c: {
+  versionId: string;
+  authorId: string;
+  body: string;
+  timestampSec?: number;
+  parentId?: string;
+  resolved?: boolean;
+  framePath?: string;
+}) {
+  const { data, error } = await service
+    .from("comments")
+    .insert({
+      version_id: c.versionId,
+      author_id: c.authorId,
+      body: c.body,
+      timestamp_sec: c.parentId ? null : (c.timestampSec ?? 1),
+      parent_id: c.parentId ?? null,
+      resolved: c.resolved ?? false,
+      frame_path: c.framePath ?? null,
+    })
+    .select("id")
+    .single();
+  if (error) throw error;
+  return data.id as string;
 }
 
 export async function uploadFrame(path: string, jpeg: Buffer) {
