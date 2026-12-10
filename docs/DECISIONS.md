@@ -13,3 +13,4 @@ One line each: date, decision, reason.
 - 2026-12-10 | Anon-key check uses `/auth/v1/settings` | Supabase no longer serves `/rest/v1/` to the anon key.
 - 2026-12-10 | `typecheck` runs `next typegen` first | `LayoutProps` and route types are generated, so a clean checkout can't typecheck without it.
 - 2026-12-10 | Env files are loaded with `node --env-file` and `process.loadEnvFile`, no dotenv | Built into Node 20.12+.
+- 2026-12-11 | Types generated through the Management API (`npm run gen-types`); `.gitattributes` forces LF | No CLI installed; Windows checkouts were warning about CRLF.

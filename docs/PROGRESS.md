@@ -10,6 +10,7 @@
 
 ## Status
 - Phase 1: done. verify green (typecheck, lint, unit, build, e2e smoke); check-env all PASS; fixture present.
+- Phase 2: done. 16 RLS and schema tests green; types in src/lib/db-types.ts (npm run gen-types).
 
 ## Blockers
 None.

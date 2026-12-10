@@ -13,7 +13,8 @@
     "shots": "playwright test --project=shots",
     "verify": "npm run typecheck && npm run lint && npm run test:unit && npm run build && npm run test:e2e",
     "check-env": "node --env-file=.env.local scripts/check-env.mjs",
-    "cleanup:e2e": "node --env-file=.env.local scripts/cleanup-e2e.mjs"
+    "cleanup:e2e": "node --env-file=.env.local scripts/cleanup-e2e.mjs",
+    "gen-types": "node --env-file=.env.local scripts/gen-types.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1188.0",
