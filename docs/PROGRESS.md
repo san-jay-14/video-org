@@ -1,0 +1,15 @@
+# Progress
+
+## Intake
+- App name: Videorg
+- Users: `admin@videorg.test` (stands in for the team until real emails are supplied) and `e2e@videorg.test` (tests). Logins are in `.credentials.local`.
+- Supabase: brand new project. Migration applied through the Management API. Public sign-ups disabled and verified.
+- R2: bucket `videorg`, Admin Read & Write token, CORS applied from `scripts/r2-cors.json`. Max upload 500 MB.
+- Test data: `__e2e__` prefix in the real project and bucket is approved.
+- Deploy: not yet. Git: local commits only, brief messages.
+
+## Status
+- Phase 1: done. verify green (typecheck, lint, unit, build, e2e smoke); check-env all PASS; fixture present.
+
+## Blockers
+None.
