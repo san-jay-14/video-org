@@ -1,6 +1,8 @@
+import { shotDir } from "./dir";
 import { test, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import { serviceClient } from "../e2e/helpers/supabase";
 import { PREFIX, cleanupRows, seedAd, seedCollection, uploadFrame } from "../e2e/helpers/seed";
 
 const SIZES = [
@@ -12,7 +14,7 @@ const SIZES = [
 async function shoot(page: Page, size: string, name: string) {
   await page.waitForFunction(() => [...document.images].every((img) => img.complete));
   await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
-  await page.screenshot({ path: `.shots/${size}/${name}.png`, fullPage: true });
+  await page.screenshot({ path: `${shotDir()}/${size}/${name}.png`, fullPage: true });
 }
 
 let collectionId: string;
@@ -30,7 +32,13 @@ test.beforeAll(async () => {
   const thumbPath = `${PREFIX}/thumb.jpg`;
   await seedAd({ title: `${PREFIX} Hook test, first three seconds`, status: "in_progress", collectionId, thumbPath });
   await seedAd({ title: `${PREFIX} Founder story with a very long title that must be truncated on one line`, status: "approved", collectionId, thumbPath });
-  await seedAd({ title: `${PREFIX} Offer variant`, status: "idea", thumbPath });
+  const offer = await seedAd({ title: `${PREFIX} Offer variant`, status: "idea", thumbPath });
+  // Three versions, so this card shows as a stack.
+  for (const number of [2, 3]) {
+    await serviceClient().from("versions").insert({
+      ad_id: offer, number, video_key: `${PREFIX}/stack-${number}.webm`, content_type: "video/webm", thumb_path: thumbPath, ready_at: new Date().toISOString(),
+    });
+  }
   await seedAd({ title: `${PREFIX} Retargeting cut`, status: "in_progress" });
 });
 
@@ -57,6 +65,14 @@ for (const size of SIZES) {
       await page.getByRole("menuitem", { name: "Delete" }).click();
       await page.getByRole("alertdialog").waitFor();
       await shoot(page, size.name, "delete-confirm");
+    });
+
+    test("library in 9:16", async ({ page, context }) => {
+      await context.addCookies([{ name: "library-ratio", value: encodeURIComponent("9:16"), url: "http://localhost:3100" }]);
+      await page.goto(`/?q=${PREFIX}`);
+      await page.getByRole("heading", { name: "All ads" }).waitFor();
+      await page.locator("img").first().waitFor();
+      await shoot(page, size.name, "library-9x16");
     });
 
     test("collection and filters", async ({ page }) => {

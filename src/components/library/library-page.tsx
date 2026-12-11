@@ -1,6 +1,9 @@
+import { cookies } from "next/headers";
 import { UploadButton } from "@/components/upload/upload-provider";
 import { AdCard } from "@/components/library/ad-card";
 import { LibraryTabs } from "@/components/library/library-tabs";
+import { RatioSelect } from "@/components/library/ratio-select";
+import { DEFAULT_RATIO, RATIO_COOKIE, aspectOf, isRatio, ratioInfo } from "@/lib/frame-ratio";
 import { getCollections, getVisibleAds, signFrames } from "@/lib/library";
 import { isStatus } from "@/lib/status";
 
@@ -21,6 +24,8 @@ export async function LibraryPage({ collection, searchParams }: Props) {
     (ad) => (!isStatus(status) || ad.status === status) && ad.title.toLowerCase().includes(query),
   );
   const thumbs = await signFrames(ads.map((ad) => ad.thumbPath));
+  const saved = (await cookies()).get(RATIO_COOKIE)?.value;
+  const ratio = isRatio(saved) ? saved : DEFAULT_RATIO;
 
   return (
     <div className="mx-auto flex max-w-[1400px] flex-col gap-6 px-4 py-6 lg:px-8">
@@ -29,17 +34,24 @@ export async function LibraryPage({ collection, searchParams }: Props) {
           {collection && <p className="text-muted-foreground">Collections</p>}
           <h1 className="truncate text-2xl font-semibold">{collection ? collection.name : "All ads"}</h1>
         </div>
-        <LibraryTabs />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <LibraryTabs />
+          <RatioSelect value={ratio} />
+        </div>
       </div>
 
       {ads.length ? (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-6">
+        <div
+          className="grid gap-x-6 gap-y-4"
+          style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${ratioInfo(ratio).min}px, 1fr))` }}
+        >
           {ads.map((ad) => (
             <AdCard
               key={ad.id}
               ad={ad}
               thumbUrl={ad.thumbPath ? thumbs[ad.thumbPath] : undefined}
               collections={collections}
+              aspect={aspectOf(ratio)}
             />
           ))}
         </div>

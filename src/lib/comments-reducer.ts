@@ -81,13 +81,21 @@ export type Thread = { comment: Comment; replies: Comment[] };
 
 const byCreated = (a: Comment, b: Comment) => a.createdAt.localeCompare(b.createdAt);
 
+/** Notes pinned to a moment come first in timeline order; general notes (no time) follow, oldest first. */
+const byTimeline = (a: Comment, b: Comment) => {
+  if (a.timestampSec === null || b.timestampSec === null) {
+    return a.timestampSec === b.timestampSec ? byCreated(a, b) : a.timestampSec === null ? 1 : -1;
+  }
+  return a.timestampSec - b.timestampSec || byCreated(a, b);
+};
+
 /** Replies arrays are reused while a thread is unchanged, so memoised rows can skip re-rendering. */
 const replyCache = new WeakMap<Comment, Comment[]>();
 
 export function selectThreads(state: Comment[]): Thread[] {
   const topLevel = state
     .filter((c) => c.parentId === null)
-    .sort((a, b) => (a.timestampSec ?? 0) - (b.timestampSec ?? 0) || byCreated(a, b));
+    .sort(byTimeline);
 
   return topLevel.map((comment) => {
     const replies = state.filter((c) => c.parentId === comment.id).sort(byCreated);

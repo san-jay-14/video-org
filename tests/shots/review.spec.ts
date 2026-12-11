@@ -1,3 +1,4 @@
+import { shotDir } from "./dir";
 import { test, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -16,7 +17,7 @@ async function shoot(page: Page, size: string, name: string) {
   await page.waitForFunction(() => [...document.images].every((img) => img.complete));
   await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
   // Wide layouts are judged as the viewport: nothing may need a page scroll.
-  await page.screenshot({ path: `.shots/${size}/${name}.png`, fullPage: size === "390" });
+  await page.screenshot({ path: `${shotDir()}/${size}/${name}.png`, fullPage: size === "390" });
 }
 
 let full: { adId: string; versionId: string };
@@ -70,6 +71,14 @@ for (const size of SIZES) {
       await shoot(page, size.name, "review-composer");
       await page.keyboard.press("Escape");
 
+      // A general note, with the teammate suggestions open.
+      await page.getByRole("button", { name: "Add a note" }).click();
+      await page.getByRole("textbox", { name: "Note" }).pressSequentially("Overall this works. @");
+      await page.getByRole("listbox", { name: "Mention a teammate" }).waitFor();
+      await shoot(page, size.name, "review-mention");
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Escape");
+
       await page.getByRole("button", { name: "Enlarge frame" }).first().click();
       await page.getByRole("dialog").getByRole("img").waitFor();
       await shoot(page, size.name, "review-lightbox");
@@ -87,7 +96,7 @@ for (const size of SIZES) {
 
     test("review empty", async ({ page }) => {
       await page.goto(`/ads/${empty.adId}`);
-      await page.getByText("No notes yet. Press C while watching to add one.").waitFor();
+      await page.getByText("No notes yet. Press C while watching to pin one to a frame.").waitFor();
       await page.waitForFunction(() => document.querySelector("video")!.readyState >= 2);
       await shoot(page, size.name, "review-empty");
     });

@@ -18,6 +18,7 @@ export async function seedAd(opts: {
   status?: "idea" | "in_progress" | "approved";
   collectionId?: string | null;
   thumbPath?: string | null;
+  fileName?: string | null;
 }) {
   const { data: ad, error } = await service
     .from("ads")
@@ -32,6 +33,7 @@ export async function seedAd(opts: {
     content_type: "video/webm",
     duration_sec: 8,
     thumb_path: opts.thumbPath ?? null,
+    file_name: opts.fileName ?? null,
     ready_at: new Date().toISOString(),
   });
   if (versionError) throw versionError;

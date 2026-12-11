@@ -1,3 +1,4 @@
+import { shotDir } from "./dir";
 import { test, type Page } from "@playwright/test";
 import fs from "node:fs";
 import os from "node:os";
@@ -12,7 +13,7 @@ const SIZES = [
 
 async function shoot(page: Page, size: string, name: string) {
   await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
-  await page.screenshot({ path: `.shots/${size}/${name}.png`, fullPage: true });
+  await page.screenshot({ path: `${shotDir()}/${size}/${name}.png`, fullPage: true });
 }
 
 test.beforeAll(async () => {

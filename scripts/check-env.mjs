@@ -161,6 +161,17 @@ await check("supabase: migration 0001 applied", async () => {
   throw new Error("SQL ran but the tables are not visible through the API");
 });
 
+// Later migrations are written to be repeatable, so they are applied every time.
+const later = fs.readdirSync("supabase/migrations").filter((f) => /^000[2-9]_.*\.sql$/.test(f)).sort();
+for (const file of later) {
+  await check(`supabase: migration ${file.slice(0, 4)} applied`, async () => {
+    const sql = fs.readFileSync(`supabase/migrations/${file}`, "utf8");
+    const res = await mgmt("/database/query", { method: "POST", body: JSON.stringify({ query: sql }) });
+    if (!res.ok) throw new Error(`Management API HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    return "applied";
+  });
+}
+
 // 5 and 7. Users
 await check("supabase: team and e2e users exist", async () => {
   const creds = readCredentials();

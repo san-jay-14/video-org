@@ -46,10 +46,18 @@ Never put the service-role key, the R2 keys or any token in a `NEXT_PUBLIC_` var
 | `npm run build:e2e` | Production build with the render counter used by the performance tests |
 | `npm run test:e2e` | Playwright against `next start` on port 3100, real Supabase and R2 |
 | `npm run shots` | Screenshots of every page and dialog at 1440, 1024 and 390 px into `.shots/` |
+| `npm run shots:dark` | The same screenshots in dark mode, into `.shots/dark/` |
 | `npm run verify` | typecheck, lint, unit, `build:e2e`, e2e, in that order |
 | `npm run cleanup:e2e` | Removes every `__e2e__` ad, collection, video and image |
 
 The end-to-end tests use real services and name everything they create with the `__e2e__` prefix. They clean up after themselves, and `npm run cleanup:e2e` removes anything left behind. Chromium in Playwright cannot decode H.264, so the test video is WebM; see `docs/MANUAL_CHECKS.md` for what to check by hand.
+
+## Using it
+
+- **Notes:** click the note box to write a general note. Press `C` (or choose Attach frame) to pin a note to the current frame. Type `@` to mention a teammate.
+- **Uploads:** if the file name looks like an existing ad, the dialog offers to upload it as a new version.
+- **Library:** the thumbnail shape is chosen next to the status tabs. An ad with several versions shows as a stack of up to three cards.
+- **Theme:** Light, Dark or System, in the account menu.
 
 ## Add a teammate
 

@@ -291,7 +291,7 @@ function PlayerImpl({ versionId, initialUrl, durationHint, markers, startAt, onA
             <div ref={fillRef} className="absolute inset-0 origin-left rounded-full bg-brand" style={{ transform: "scaleX(0)" }} />
             <div
               ref={headRef}
-              className="pointer-events-none absolute top-1/2 left-0 -ml-1.5 size-3 scale-0 rounded-full bg-brand ring-2 ring-white transition-transform duration-150 group-hover/track:scale-100 group-focus-within/track:scale-100 peer-data-[dragging=true]:scale-100"
+              className="pointer-events-none absolute top-1/2 left-0 -ml-1.5 size-3 scale-0 rounded-full bg-brand ring-2 ring-background transition-transform duration-150 group-hover/track:scale-100 group-focus-within/track:scale-100 peer-data-[dragging=true]:scale-100"
               style={{ transform: "translate(0px, -50%)" }}
             />
           </div>
@@ -353,7 +353,7 @@ function MarkerDot({
         seek(marker.time);
         onClick(marker.id);
       }}
-      className="group/marker pointer-events-auto absolute top-0 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand ring-2 ring-white"
+      className="group/marker pointer-events-auto absolute top-0 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand ring-2 ring-background"
       style={{ left: `${percent}%` }}
     >
       <span

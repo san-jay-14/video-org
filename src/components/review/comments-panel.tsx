@@ -17,6 +17,7 @@ type Props = {
   actions: CommentActions;
   draft: Draft | null;
   onStartDraft: () => void;
+  onPinDraft: () => void;
   onCancelDraft: () => void;
   onSubmitDraft: (body: string) => void;
 };
@@ -30,6 +31,7 @@ export function CommentsPanel({
   actions,
   draft,
   onStartDraft,
+  onPinDraft,
   onCancelDraft,
   onSubmitDraft,
 }: Props) {
@@ -53,7 +55,7 @@ export function CommentsPanel({
       <div className="min-h-48 flex-1 overflow-y-auto">
         {visible.length === 0 ? (
           <p className="p-4 text-sm text-muted-foreground">
-            {threads.length === 0 ? "No notes yet. Press C while watching to add one." : "No open notes."}
+            {threads.length === 0 ? "No notes yet. Press C while watching to pin one to a frame." : "No open notes."}
           </p>
         ) : (
           <ul>
@@ -71,7 +73,7 @@ export function CommentsPanel({
         )}
       </div>
 
-      <Composer draft={draft} onStart={onStartDraft} onCancel={onCancelDraft} onSubmit={onSubmitDraft} />
+      <Composer draft={draft} onStart={onStartDraft} onPin={onPinDraft} onCancel={onCancelDraft} onSubmit={onSubmitDraft} />
     </aside>
   );
 }

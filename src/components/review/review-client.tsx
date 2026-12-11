@@ -10,13 +10,14 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { captureFrame } from "@/lib/capture-frame";
 import { selectThreads, type Comment } from "@/lib/comments-reducer";
-import { getBrowserClient } from "@/lib/supabase/browser";
+import { updateAd } from "@/lib/update-ad";
 import { STATUSES, isStatus, type AdStatus } from "@/lib/status";
 import { toast } from "sonner";
 import type { CommentActions } from "./comment-item";
 import { ExportDialog } from "./export-dialog";
 import { CommentsPanel, type Filter } from "./comments-panel";
 import type { Draft } from "./composer";
+import { PeopleProvider, type People } from "./people";
 import { Player, type Marker, type PlayerHandle } from "./player";
 import { useComments } from "./use-comments";
 
@@ -54,10 +55,10 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
   async function changeStatus(next: AdStatus) {
     const previous = status;
     setStatus(next);
-    const { error } = await getBrowserClient().from("ads").update({ status: next }).eq("id", ad.id);
-    if (error) {
+    const problem = await updateAd(ad.id, { status: next });
+    if (problem) {
       setStatus(previous);
-      toast.error("Could not save the change.");
+      toast.error(problem);
       return;
     }
     router.refresh();
@@ -67,13 +68,18 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
   const markers = useMemo<Marker[]>(
     () =>
       threads
-        .filter((t) => !t.comment.resolved)
-        .map((t) => ({ id: t.comment.id, time: t.comment.timestampSec ?? 0, label: t.comment.body.slice(0, 60) })),
+        .filter((t) => !t.comment.resolved && t.comment.timestampSec !== null)
+        .map((t) => ({ id: t.comment.id, time: t.comment.timestampSec!, label: t.comment.body.slice(0, 60) })),
     [threads],
   );
 
   // A deep link starts at ?t, or at the linked comment's own time.
   const startAt = start.t ?? (deepLinked && deepLinked.parentId === null ? deepLinked.timestampSec : null);
+
+  const people = useMemo<People>(() => {
+    const entries = Object.entries(names).sort(([, a], [, b]) => a.localeCompare(b));
+    return { all: entries.map(([, name]) => name), others: entries.filter(([id]) => id !== me.id).map(([, name]) => name) };
+  }, [names, me.id]);
 
   const onActiveChange = useCallback((id: string | null) => {
     setActiveId(id);
@@ -97,14 +103,21 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
     setDraft(next);
   };
 
+  /** A general note: no time, no frame, and the video keeps playing. */
   const startDraft = useCallback(() => {
+    if (!draftRef.current) updateDraft({ key: Date.now(), time: null, frame: null, previewUrl: null });
+  }, []);
+
+  /** Pins the note to the video: pauses, locks the time and captures the frame on screen. Opens a note if none is open. */
+  const pinDraft = useCallback(() => {
     const video = player.current?.getVideo();
-    if (!video || draftRef.current) return;
+    const current = draftRef.current;
+    if (!video || current?.time != null) return;
     video.pause();
     const time = Math.round(video.currentTime * 1000) / 1000;
     // drawImage runs synchronously here, so the frame is exactly the one on screen.
     const frame = video.videoWidth ? captureFrame(video, 1280) : null;
-    const next: Draft = { key: Date.now(), time, frame, previewUrl: null };
+    const next: Draft = { key: current?.key ?? Date.now(), time, frame, previewUrl: null };
     updateDraft(next);
     frame
       ?.then((blob) => {
@@ -160,7 +173,7 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
           break;
         case "c":
         case "C":
-          startDraft();
+          pinDraft();
           break;
         case "Escape":
           if (!draftRef.current) return;
@@ -187,98 +200,101 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [startDraft, cancelDraft]);
+  }, [pinDraft, cancelDraft]);
 
   return (
-    <div className="flex flex-col lg:h-[calc(100vh-3.5rem)]">
-      <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2 lg:flex-nowrap lg:px-6">
-        <Link
-          href={ad.collection ? `/collections/${ad.collection.id}` : "/"}
-          aria-label="Back to library"
-          className="text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft className="size-5" />
-        </Link>
-        <h1 className="min-w-0 basis-[calc(100%-2.5rem)] truncate text-sm font-medium lg:basis-auto">
-          {ad.collection && <span className="text-muted-foreground">{ad.collection.name} / </span>}
-          {ad.title}
-        </h1>
-        <Select value={String(version.number)} onValueChange={(v) => router.push(`/ads/${ad.id}?v=${v}`)}>
-          <SelectTrigger size="sm" aria-label="Version" className="w-20">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {versions.map((v) => (
-              <SelectItem key={v.id} value={String(v.number)}>
-                v{v.number}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={status} onValueChange={(value) => isStatus(value) && changeStatus(value)}>
-          <SelectTrigger size="sm" aria-label="Status" className="w-32">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {STATUSES.map((s) => (
-              <SelectItem key={s.value} value={s.value}>
-                {s.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <div className="ml-auto flex items-center gap-2">
-          <Button variant="outline" onClick={() => setExporting(true)}>
-            Export
-          </Button>
-          <UploadButton adId={ad.id} label="New version" variant="outline" />
+    <PeopleProvider value={people}>
+      <div className="flex flex-col lg:h-[calc(100vh-3.5rem)]">
+        <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2 lg:flex-nowrap lg:px-6">
+          <Link
+            href={ad.collection ? `/collections/${ad.collection.id}` : "/"}
+            aria-label="Back to library"
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <ChevronLeft className="size-5" />
+          </Link>
+          <h1 className="min-w-0 basis-[calc(100%-2.5rem)] truncate text-sm font-medium lg:basis-auto">
+            {ad.collection && <span className="text-muted-foreground">{ad.collection.name} / </span>}
+            {ad.title}
+          </h1>
+          <Select value={String(version.number)} onValueChange={(v) => router.push(`/ads/${ad.id}?v=${v}`)}>
+            <SelectTrigger size="sm" aria-label="Version" className="w-20">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {versions.map((v) => (
+                <SelectItem key={v.id} value={String(v.number)}>
+                  v{v.number}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={status} onValueChange={(value) => isStatus(value) && changeStatus(value)}>
+            <SelectTrigger size="sm" aria-label="Status" className="w-32">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {STATUSES.map((s) => (
+                <SelectItem key={s.value} value={s.value}>
+                  {s.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <div className="ml-auto flex items-center gap-2">
+            <Button variant="outline" onClick={() => setExporting(true)}>
+              Export
+            </Button>
+            <UploadButton adId={ad.id} label="New version" variant="outline" />
+          </div>
         </div>
-      </div>
 
-      <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="min-w-0 lg:overflow-y-auto">
-          <Player
-            versionId={version.id}
-            initialUrl={version.videoUrl}
-            durationHint={version.durationSec}
-            markers={markers}
-            startAt={startAt}
-            onActiveChange={onActiveChange}
-            onMarkerClick={onMarkerClick}
-            handleRef={player}
+        <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="min-w-0 lg:overflow-y-auto">
+            <Player
+              versionId={version.id}
+              initialUrl={version.videoUrl}
+              durationHint={version.durationSec}
+              markers={markers}
+              startAt={startAt}
+              onActiveChange={onActiveChange}
+              onMarkerClick={onMarkerClick}
+              handleRef={player}
+            />
+          </div>
+          <CommentsPanel
+            threads={threads}
+            filter={filter}
+            onFilterChange={setFilter}
+            highlightId={focusId ?? activeId}
+            meId={me.id}
+            actions={actions}
+            draft={draft}
+            onStartDraft={startDraft}
+            onPinDraft={pinDraft}
+            onCancelDraft={cancelDraft}
+            onSubmitDraft={submitDraft}
           />
         </div>
-        <CommentsPanel
-          threads={threads}
-          filter={filter}
-          onFilterChange={setFilter}
-          highlightId={focusId ?? activeId}
-          meId={me.id}
-          actions={actions}
-          draft={draft}
-          onStartDraft={startDraft}
-          onCancelDraft={cancelDraft}
-          onSubmitDraft={submitDraft}
+
+        <ExportDialog
+          open={exporting}
+          onOpenChange={setExporting}
+          details={exportDetails}
+          comments={comments}
         />
+
+        <Dialog open={lightbox !== null} onOpenChange={(open) => !open && setLightbox(null)}>
+          <DialogContent className="max-w-[min(90vw,1280px)] gap-0 p-2 sm:max-w-[min(90vw,1280px)]">
+            <DialogTitle className="sr-only">Frame</DialogTitle>
+            <DialogDescription className="sr-only">The video frame this note was written on.</DialogDescription>
+            {lightbox && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={lightbox} alt="Frame at the time of the note" className="max-h-[80vh] w-full rounded-sm object-contain" />
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
-
-      <ExportDialog
-        open={exporting}
-        onOpenChange={setExporting}
-        details={exportDetails}
-        comments={comments}
-      />
-
-      <Dialog open={lightbox !== null} onOpenChange={(open) => !open && setLightbox(null)}>
-        <DialogContent className="max-w-[min(90vw,1280px)] gap-0 p-2 sm:max-w-[min(90vw,1280px)]">
-          <DialogTitle className="sr-only">Frame</DialogTitle>
-          <DialogDescription className="sr-only">The video frame this note was written on.</DialogDescription>
-          {lightbox && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={lightbox} alt="Frame at the time of the note" className="max-h-[80vh] w-full rounded-sm object-contain" />
-          )}
-        </DialogContent>
-      </Dialog>
-    </div>
+    </PeopleProvider>
   );
 }

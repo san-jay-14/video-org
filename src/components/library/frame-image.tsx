@@ -1,10 +1,20 @@
 import { Film } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Fixed 16:9 box so images never shift the layout. */
-export function FrameImage({ src, alt = "", className }: { src?: string | null; alt?: string; className?: string }) {
+/** A box of a fixed shape (16:9 unless told otherwise) so images never shift the layout. */
+export function FrameImage({
+  src,
+  alt = "",
+  aspect = "16 / 9",
+  className,
+}: {
+  src?: string | null;
+  alt?: string;
+  aspect?: string;
+  className?: string;
+}) {
   return (
-    <div className={cn("relative aspect-video overflow-hidden bg-subtle", className)}>
+    <div className={cn("relative overflow-hidden bg-subtle", className)} style={{ aspectRatio: aspect }}>
       {src ? (
         // Signed Supabase URLs; next/image would add a pointless proxy hop.
         // eslint-disable-next-line @next/next/no-img-element

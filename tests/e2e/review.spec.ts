@@ -278,11 +278,109 @@ test("switching versions shows that version's video and notes", async ({ page })
 
   await page.goto(`/ads/${adId}`);
   await expect(page.getByRole("combobox", { name: "Version" })).toHaveText("v2");
-  await expect(page.getByText("No notes yet. Press C while watching to add one.")).toBeVisible();
+  await expect(page.getByText("No notes yet. Press C while watching to pin one to a frame.")).toBeVisible();
 
   await page.getByRole("combobox", { name: "Version" }).click();
   await page.getByRole("option", { name: "v1" }).click();
   await expect(page).toHaveURL(/\?v=1$/);
   await expect(row(page, "Only on version one")).toBeVisible();
   await readyVideo(page);
+});
+
+test("a note written from the idle box is general: no frame, no time, and the video keeps playing", async ({ page }) => {
+  const { versionId } = await openReview(page, "General note");
+  await page.locator("body").press("Space");
+  await expect.poll(() => paused(page)).toBe(false);
+
+  await page.getByRole("button", { name: "Add a note" }).click();
+  expect(await paused(page)).toBe(false);
+  await expect(page.getByAltText("Frame captured for this note")).toHaveCount(0);
+  await page.getByRole("textbox", { name: "Note" }).fill("Overall pacing is good");
+  await page.getByRole("textbox", { name: "Note" }).press("Enter");
+
+  const note = row(page, "Overall pacing is good");
+  await expect(note).toContainText("General");
+  await expect(note.getByRole("button", { name: "Enlarge frame" })).toHaveCount(0);
+  await expect
+    .poll(async () => (await service.from("comments").select("*").eq("version_id", versionId)).data?.length)
+    .toBe(1);
+  const { data } = await service.from("comments").select("*").eq("version_id", versionId).single();
+  expect(data!.timestamp_sec).toBeNull();
+  expect(data!.frame_path).toBeNull();
+  expect(await paused(page)).toBe(false);
+});
+
+test("Attach frame turns a general draft into one pinned to the current frame, keeping the text", async ({ page }) => {
+  const { versionId } = await openReview(page, "Attach frame");
+  await page.evaluate(() => (document.querySelector("video")!.currentTime = 3));
+  await page.getByRole("button", { name: "Add a note" }).click();
+  await page.getByRole("textbox", { name: "Note" }).fill("Draft text");
+  await page.getByRole("button", { name: "Attach frame" }).click();
+
+  await expect(page.getByAltText("Frame captured for this note")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Note" })).toHaveValue("Draft text");
+  await expect(page.getByRole("textbox", { name: "Note" })).toBeFocused();
+  expect(await paused(page)).toBe(true);
+  await page.getByRole("textbox", { name: "Note" }).press("Enter");
+
+  await expect(row(page, "Draft text").getByRole("button", { name: "Enlarge frame" })).toBeVisible();
+  await expect
+    .poll(async () => (await service.from("comments").select("timestamp_sec, frame_path").eq("version_id", versionId)).data?.[0]?.frame_path)
+    .toBeTruthy();
+});
+
+test("pressing C with a general draft open pins it instead of typing a letter", async ({ page }) => {
+  await openReview(page, "C pins");
+  await page.getByRole("button", { name: "Add a note" }).click();
+  await page.getByRole("textbox", { name: "Note" }).fill("typed");
+  // C typed inside the box is just a letter.
+  await page.getByRole("textbox", { name: "Note" }).press("c");
+  await expect(page.getByRole("textbox", { name: "Note" })).toHaveValue("typedc");
+  await expect(page.getByAltText("Frame captured for this note")).toHaveCount(0);
+  // Pressed outside the box, it pins.
+  await page.getByRole("slider", { name: "Seek" }).focus();
+  await page.keyboard.press("c");
+  await expect(page.getByAltText("Frame captured for this note")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Note" })).toHaveValue("typedc");
+});
+
+test("typing @ suggests teammates, inserts the pick, and the note shows the mention", async ({ page }) => {
+  const { adId, versionId } = await openReview(page, "Mentions");
+  const other = await otherUserId();
+  const { data: profile } = await service.from("profiles").select("display_name").eq("id", other).single();
+  const name = profile!.display_name;
+  const box = page.getByRole("textbox", { name: "Note" });
+
+  await page.getByRole("button", { name: "Add a note" }).click();
+  await box.pressSequentially(`ping @${name.slice(0, 2)}`);
+  const list = page.getByRole("listbox", { name: "Mention a teammate" });
+  await expect(list.getByRole("option", { name: `@${name}` })).toBeVisible();
+  // You can't mention yourself.
+  await expect(list.getByRole("option")).toHaveCount(1);
+
+  await box.press("Enter");
+  await expect(box).toHaveValue(`ping @${name} `);
+  await expect(list).toBeHidden();
+  await box.pressSequentially("please check");
+  await box.press("Enter");
+
+  const note = row(page, "please check");
+  await expect(note.locator("[data-mention]")).toHaveText(`@${name}`);
+  await expect
+    .poll(async () => (await service.from("comments").select("body").eq("version_id", versionId)).data?.[0]?.body)
+    .toBe(`ping @${name} please check`);
+
+  // Escape closes the list without cancelling the note.
+  await page.getByRole("button", { name: "Add a note" }).click();
+  await box.pressSequentially("@");
+  await expect(list).toBeVisible();
+  await box.press("Escape");
+  await expect(list).toBeHidden();
+  await expect(box).toBeVisible();
+
+  // Replies get the same suggestions.
+  await page.goto(`/ads/${adId}`);
+  await row(page, "please check").getByRole("button", { name: "Reply" }).click();
+  await page.getByRole("textbox", { name: "Reply" }).pressSequentially(`@${name.slice(0, 1)}`);
+  await expect(page.getByRole("listbox", { name: "Mention a teammate" })).toBeVisible();
 });

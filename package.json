@@ -11,6 +11,7 @@
     "test:unit": "vitest run",
     "test:e2e": "playwright test --project=e2e",
     "shots": "playwright test --project=shots",
+    "shots:dark": "playwright test --project=shots-dark",
     "verify": "npm run typecheck && npm run lint && npm run test:unit && npm run build:e2e && npm run test:e2e",
     "check-env": "node --env-file=.env.local scripts/check-env.mjs",
     "cleanup:e2e": "node --env-file=.env.local scripts/cleanup-e2e.mjs",

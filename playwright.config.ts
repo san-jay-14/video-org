@@ -30,6 +30,7 @@ export default defineConfig({
       dependencies: ["setup"],
     },
     { name: "shots", testDir: "tests/shots", use: { storageState }, dependencies: ["setup"] },
+    { name: "shots-dark", testDir: "tests/shots", use: { storageState, colorScheme: "dark" }, dependencies: ["setup"] },
   ],
   webServer: {
     command: `npx next start -p ${port}`,

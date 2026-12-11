@@ -49,6 +49,7 @@ async function insertVersion(
   adId: string,
   contentType: keyof typeof VIDEO_TYPES,
   size: number,
+  fileName: string,
 ) {
   const versionId = crypto.randomUUID();
   // Two uploads racing for the same number hit the unique constraint; one retry is enough.
@@ -66,6 +67,7 @@ async function insertVersion(
       video_key: videoKey(adId, versionId, contentType),
       content_type: contentType,
       size_bytes: size,
+      file_name: fileName,
     });
     if (!error) return { versionId, key: videoKey(adId, versionId, contentType) };
     if (error.code !== "23505") throw new Error(error.message);
@@ -105,7 +107,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const { versionId, key } = await insertVersion(supabase, adId, body.contentType, body.size);
+    const { versionId, key } = await insertVersion(supabase, adId, body.contentType, body.size, body.filename);
     const uploadUrl = await presignPut(key, body.contentType);
     return NextResponse.json({
       adId,

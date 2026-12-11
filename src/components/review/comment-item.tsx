@@ -5,12 +5,13 @@ import { MoreHorizontal } from "lucide-react";
 import { ConfirmDialog } from "@/components/library/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Textarea } from "@/components/ui/textarea";
 import type { Comment } from "@/lib/comments-reducer";
 import { initials } from "@/lib/initials";
 import { relativeTime } from "@/lib/relative-time";
 import { formatTimecode } from "@/lib/timecode";
 import { cn } from "@/lib/utils";
+import { CommentText } from "./comment-text";
+import { MentionTextarea } from "./mention-textarea";
 
 export type CommentActions = {
   seek: (seconds: number) => void;
@@ -99,11 +100,14 @@ function CommentBody({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 text-sm">
           <span className="truncate font-medium">{comment.authorName}</span>
+          {top && comment.timestampSec === null && (
+            <span className="rounded-sm bg-subtle px-1.5 py-0.5 text-xs font-medium text-muted-foreground">General</span>
+          )}
           {top && comment.timestampSec !== null && (
             <button
               type="button"
               onClick={() => actions.seek(comment.timestampSec!)}
-              className="rounded-sm bg-brand-subtle px-1.5 py-0.5 text-xs font-medium tabular-nums text-brand hover:bg-brand hover:text-white"
+              className="rounded-sm bg-brand-subtle px-1.5 py-0.5 text-xs font-medium tabular-nums text-brand hover:bg-brand hover:text-primary-foreground"
             >
               {formatTimecode(comment.timestampSec)}
             </button>
@@ -151,7 +155,7 @@ function CommentBody({
             onCancel={() => setEditing(false)}
           />
         ) : (
-          <p className="mt-1 text-sm break-words whitespace-pre-wrap">{comment.body}</p>
+          <CommentText body={comment.body} />
         )}
 
         {comment.status === "failed" ? (
@@ -195,13 +199,14 @@ function ReplyBox({ onSend, onCancel }: { onSend: (body: string) => void; onCanc
   const send = () => value.trim() && onSend(value.trim());
   return (
     <div className="mt-3 ml-8 flex flex-col gap-2">
-      <Textarea
+      <MentionTextarea
         autoFocus
         aria-label="Reply"
         placeholder="Write a reply"
+        placement="below"
         rows={2}
         value={value}
-        onChange={(e) => setValue(e.target.value)}
+        onValueChange={setValue}
         onKeyDown={submitOnEnter(send, onCancel)}
       />
       <div className="flex justify-end gap-2">
@@ -221,12 +226,13 @@ function EditBox({ initial, onSave, onCancel }: { initial: string; onSave: (body
   const save = () => value.trim() && onSave(value.trim());
   return (
     <div className="mt-1 flex flex-col gap-2">
-      <Textarea
+      <MentionTextarea
         autoFocus
         aria-label="Edit note"
+        placement="below"
         rows={2}
         value={value}
-        onChange={(e) => setValue(e.target.value)}
+        onValueChange={setValue}
         onKeyDown={submitOnEnter(save, onCancel)}
       />
       <div className="flex justify-end gap-2">

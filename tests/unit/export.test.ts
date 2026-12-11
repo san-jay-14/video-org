@@ -94,6 +94,14 @@ describe("exportPlainText", () => {
     expect(text).not.toContain("Agreed");
   });
 
+  test("writes general notes as [General] after the timed notes", () => {
+    const text = exportPlainText(
+      input({ comments: [make({ id: "g", authorName: "Sanjay", body: "Overall pacing is good", timestampSec: null }), ...comments] }),
+    );
+    expect(text).toContain("Notes: 3 (3 open)");
+    expect(text.split("\n").slice(-1)[0]).toBe("[General] Sanjay: Overall pacing is good");
+  });
+
   test("formats timecodes of an hour or more as h:mm:ss", () => {
     const text = exportPlainText(input({ comments: [make({ id: "a", timestampSec: 3605 })] }));
     expect(text).toContain("[1:00:05] Marc: note");

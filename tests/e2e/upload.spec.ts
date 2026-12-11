@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { r2Exists } from "./helpers/r2";
-import { PREFIX, cleanupAll, seedCollection } from "./helpers/seed";
+import { PREFIX, cleanupAll, seedAd, seedCollection } from "./helpers/seed";
 import { e2eUser, serviceClient } from "./helpers/supabase";
 
 const FIXTURE = "tests/fixtures/sample.webm";
@@ -108,7 +108,8 @@ test("AC-11 an interrupted upload never appears in any list", async ({ page }) =
   await page.goto(`/?q=${PREFIX}`);
   await expect(card(page, `${PREFIX} Interrupted`)).toHaveCount(0);
   await page.reload();
-  await expect(page.getByText("No ads here yet.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "All ads" })).toBeVisible();
+  await expect(card(page, `${PREFIX} Interrupted`)).toHaveCount(0);
 });
 
 test("AC-07 deleting an ad removes its R2 object and its images", async ({ page }) => {
@@ -222,4 +223,51 @@ test.describe("API validation", () => {
     const { versionId } = await presign.json();
     expect((await request.get(`/api/videos/${versionId}/url`)).status()).toBe(404);
   });
+});
+
+const namedFixture = (name: string) => ({ name, mimeType: "video/webm", buffer: fs.readFileSync(FIXTURE) });
+
+test("a file whose name matches an existing ad offers to upload it as a new version", async ({ page }) => {
+  const adId = await seedAd({ title: `${PREFIX} Hook test`, fileName: "hook_test_v1.webm" });
+  await openUpload(page);
+  await dialog(page).locator("input[type=file]").setInputFiles(namedFixture("hook_test_v2.webm"));
+
+  const notice = dialog(page).getByRole("status");
+  await expect(notice).toContainText(`${PREFIX} Hook test`);
+  await expect(notice).toContainText("v2");
+  // A new ad cannot be created until the question is answered.
+  await expect(dialog(page).getByRole("button", { name: "Upload", exact: true })).toBeDisabled();
+
+  await notice.getByRole("button", { name: "Upload as new version" }).click();
+  await expect(dialog(page).getByRole("combobox", { name: "Ad", exact: true })).toContainText(`${PREFIX} Hook test`);
+  await dialog(page).getByRole("button", { name: "Upload", exact: true }).click();
+
+  await expect(page).toHaveURL(new RegExp(`/ads/${adId}\\?v=2$`));
+  const { data } = await service.from("versions").select("number, file_name").eq("ad_id", adId).order("number");
+  expect(data).toEqual([
+    { number: 1, file_name: "hook_test_v1.webm" },
+    { number: 2, file_name: "hook_test_v2.webm" },
+  ]);
+});
+
+test("Keep as a new ad overrides the duplicate notice and stores the file name", async ({ page }) => {
+  await seedAd({ title: `${PREFIX} Founder story` });
+  await openUpload(page);
+  await dialog(page).locator("input[type=file]").setInputFiles(namedFixture(`${PREFIX} Founder story.webm`));
+  await dialog(page).getByRole("status").getByRole("button", { name: "Keep as a new ad" }).click();
+  await expect(dialog(page).getByRole("status")).toHaveCount(0);
+  await dialog(page).getByRole("textbox", { name: "Title" }).fill(`${PREFIX} Founder story 2`);
+  await dialog(page).getByRole("button", { name: "Upload", exact: true }).click();
+  await expect(page).toHaveURL(/\?v=1$/);
+  const ad = await adByTitle(`${PREFIX} Founder story 2`);
+  const { data } = await service.from("versions").select("file_name").eq("ad_id", ad.id).single();
+  expect(data!.file_name).toBe(`${PREFIX} Founder story.webm`);
+});
+
+test("a file with an unrelated name shows no notice", async ({ page }) => {
+  await seedAd({ title: `${PREFIX} Something` });
+  await openUpload(page);
+  await dialog(page).locator("input[type=file]").setInputFiles(namedFixture("totally different.webm"));
+  await expect(dialog(page).getByRole("button", { name: "Upload", exact: true })).toBeEnabled();
+  await expect(dialog(page).getByRole("status")).toHaveCount(0);
 });

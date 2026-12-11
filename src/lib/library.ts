@@ -10,6 +10,7 @@ export type LibraryAd = {
   collectionName: string | null;
   createdAt: string;
   latestVersion: number;
+  versionCount: number;
   thumbPath: string | null;
 };
 
@@ -37,6 +38,7 @@ export const getVisibleAds = cache(async (): Promise<LibraryAd[]> => {
       collectionName: ad.collection?.name ?? null,
       createdAt: ad.created_at,
       latestVersion: latest.number,
+      versionCount: ad.versions.length,
       thumbPath: latest.thumb_path,
     };
   });

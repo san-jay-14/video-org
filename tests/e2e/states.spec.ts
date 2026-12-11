@@ -11,7 +11,7 @@ test("a video that cannot be fetched shows an error instead of a dead player", a
     "This video could not be loaded. Reload the page to try again.",
   );
   // The rest of the page still works.
-  await expect(page.getByText("No notes yet. Press C while watching to add one.")).toBeVisible();
+  await expect(page.getByText("No notes yet. Press C while watching to pin one to a frame.")).toBeVisible();
 });
 
 test("a note written while offline stays on screen with Retry, and sends once back online", async ({ page, context }) => {

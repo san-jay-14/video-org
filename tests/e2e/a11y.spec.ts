@@ -32,7 +32,10 @@ test("axe: empty library", async ({ page }) => {
   await expectNoSeriousViolations(page);
 });
 
-test("axe: library, upload dialog, review page, composer and export dialog", async ({ page }) => {
+for (const scheme of ["light", "dark"] as const) {
+test(`axe (${scheme}): library, upload dialog, review page, composer and export dialog`, async ({ page }) => {
+  await cleanupAll();
+  await page.emulateMedia({ colorScheme: scheme });
   const { adId, versionId } = await seedVideoAd(`${PREFIX} Axe`);
   const other = await otherUserId();
   const first = await seedComment({ versionId, authorId: other, body: "Logo is cut off", timestampSec: 2 });
@@ -40,6 +43,7 @@ test("axe: library, upload dialog, review page, composer and export dialog", asy
   await seedComment({ versionId, authorId: other, body: "Fixed", timestampSec: 5, resolved: true });
 
   await page.goto("/");
+  await expect(page.locator("html")).toHaveClass(scheme === "dark" ? /dark/ : /^((?!dark).)*$/);
   await expect(page.getByRole("link", { name: new RegExp(`${PREFIX} Axe`) })).toBeVisible();
   await expectNoSeriousViolations(page);
 
@@ -63,3 +67,4 @@ test("axe: library, upload dialog, review page, composer and export dialog", asy
   await expect(page.getByRole("textbox", { name: "Export preview" })).toBeVisible();
   await expectNoSeriousViolations(page);
 });
+}

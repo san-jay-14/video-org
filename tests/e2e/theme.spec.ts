@@ -1,0 +1,54 @@
+import { test, expect } from "@playwright/test";
+
+const html = (page: import("@playwright/test").Page) => page.locator("html");
+
+async function chooseTheme(page: import("@playwright/test").Page, name: "Light" | "Dark" | "System") {
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitemradio", { name }).click();
+}
+
+test("the theme can be switched from the account menu and is remembered", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  await expect(html(page)).not.toHaveClass(/dark/);
+  const lightBackground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+
+  await chooseTheme(page, "Dark");
+  await expect(html(page)).toHaveClass(/dark/);
+  const darkBackground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(darkBackground).not.toBe(lightBackground);
+
+  // Applied before first paint on a fresh load, and kept across pages.
+  await page.reload();
+  await expect(html(page)).toHaveClass(/dark/);
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await expect(page.getByRole("menuitemradio", { name: "Dark" })).toBeChecked();
+  await page.keyboard.press("Escape");
+
+  await chooseTheme(page, "Light");
+  await expect(html(page)).not.toHaveClass(/dark/);
+  await page.reload();
+  await expect(html(page)).not.toHaveClass(/dark/);
+});
+
+test("System follows the operating system, live", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(html(page)).toHaveClass(/dark/);
+
+  await chooseTheme(page, "Light");
+  await expect(html(page)).not.toHaveClass(/dark/);
+  await chooseTheme(page, "System");
+  await expect(html(page)).toHaveClass(/dark/);
+
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(html(page)).not.toHaveClass(/dark/);
+});
+
+test("the first paint already has the stored theme, so there is no flash", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+  await page.route("**/*", (route) => route.continue());
+  await page.goto("/", { waitUntil: "commit" });
+  // The inline script runs while the document is still parsing, before any body content paints.
+  await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(true);
+});

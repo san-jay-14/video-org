@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@custom-variant dark (&:is(.dark *));
+
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
@@ -46,10 +48,12 @@
   --radius-3xl: 8px;
   --radius-4xl: 8px;
 
-  --shadow-popover: 0 8px 24px rgba(20, 24, 31, 0.12);
+  --shadow-popover: 0 8px 24px var(--shadow-color);
 }
 
 :root {
+  color-scheme: light;
+  --shadow-color: rgba(20, 24, 31, 0.12);
   --bg-subtle: #f7f8fa;
   --border-strong: #d0d5db;
   --brand: #1769e0;
@@ -82,6 +86,35 @@
   --input: var(--border-strong);
   --ring: var(--brand);
   --radius: 8px;
+}
+
+.dark {
+  color-scheme: dark;
+  --shadow-color: rgba(0, 0, 0, 0.5);
+  --bg-subtle: #171c23;
+  --border-strong: #3a434f;
+  --brand: #5b9bf5;
+  --brand-hover: #7db1f8;
+  --brand-subtle: #172640;
+  --status-idea-fg: #a6b0bd;
+  --status-idea-bg: #232a33;
+  --status-progress-fg: #f0b84a;
+  --status-progress-bg: #35290c;
+  --status-approved-fg: #62d38c;
+  --status-approved-bg: #11301f;
+
+  --background: #0f1318;
+  --foreground: #e8ebef;
+  --card: #0f1318;
+  --card-foreground: #e8ebef;
+  --popover: #181d25;
+  --popover-foreground: #e8ebef;
+  --primary-foreground: #0b0d10;
+  --secondary-foreground: #e8ebef;
+  --muted-foreground: #9aa4b2;
+  --accent-foreground: #e8ebef;
+  --destructive: #f0605d;
+  --border: #252c36;
 }
 
 @layer base {

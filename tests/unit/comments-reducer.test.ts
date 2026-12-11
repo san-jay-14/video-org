@@ -136,6 +136,16 @@ describe("selectThreads", () => {
     expect(ids(state)).toEqual(["early", "a", "b", "late"]);
   });
 
+  test("puts general notes (no time) after timed notes, oldest first", () => {
+    const state = [
+      make({ id: "g2", timestampSec: null, createdAt: "2026-01-01T00:00:09.000Z" }),
+      make({ id: "late", timestampSec: 50 }),
+      make({ id: "g1", timestampSec: null, createdAt: "2026-01-01T00:00:02.000Z" }),
+      make({ id: "zero", timestampSec: 0 }),
+    ];
+    expect(ids(state)).toEqual(["zero", "late", "g1", "g2"]);
+  });
+
   test("places replies under their parent, oldest first", () => {
     const state = [
       make({ id: "r2", parentId: "p", timestampSec: null, createdAt: "2026-01-01T00:00:09.000Z" }),

@@ -11,6 +11,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { CollectionSummary } from "@/lib/library";
 import { STATUSES, isStatus, type AdStatus } from "@/lib/status";
 import { getBrowserClient } from "@/lib/supabase/browser";
+import type { NameMatch } from "@/lib/file-name";
 import { contentTypeOf, uploadVideo, type UploadTarget } from "@/lib/upload";
 import { readVideoMeta } from "@/lib/video-meta";
 
@@ -42,9 +43,38 @@ export function UploadForm({ collections, ads, maxMb, presetAdId, onDone }: Prop
   const [phase, setPhase] = useState<"idle" | "preparing" | "uploading">("idle");
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [match, setMatch] = useState<NameMatch | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [keepAsNew, setKeepAsNew] = useState(false);
+  const check = useRef<AbortController | null>(null);
 
   // Closing the dialog unmounts this form, which cancels an upload in flight.
-  useEffect(() => () => abort.current?.abort(), []);
+  useEffect(
+    () => () => {
+      abort.current?.abort();
+      check.current?.abort();
+    },
+    [],
+  );
+
+  /** Asks the server whether this file name looks like an ad that already exists. A failed check never blocks an upload. */
+  async function lookForDuplicate(name: string) {
+    check.current?.abort();
+    const controller = new AbortController();
+    check.current = controller;
+    setMatch(null);
+    setKeepAsNew(false);
+    setChecking(true);
+    try {
+      const res = await fetch(`/api/uploads/check?name=${encodeURIComponent(name)}`, { signal: controller.signal });
+      const data = res.ok ? await res.json() : { matches: [] };
+      if (!controller.signal.aborted) setMatch(data.matches[0] ?? null);
+    } catch {
+      // Aborted by a newer file, or offline: carry on without a warning.
+    } finally {
+      if (!controller.signal.aborted) setChecking(false);
+    }
+  }
 
   function choose(candidate: File | undefined) {
     if (!candidate) return;
@@ -54,6 +84,7 @@ export function UploadForm({ collections, ads, maxMb, presetAdId, onDone }: Prop
     setFileError(null);
     setFile(candidate);
     if (!title) setTitle(candidate.name.replace(/\.[^.]+$/, "").slice(0, 120));
+    void lookForDuplicate(candidate.name);
   }
 
   function onDrop(event: DragEvent) {
@@ -62,7 +93,10 @@ export function UploadForm({ collections, ads, maxMb, presetAdId, onDone }: Prop
     choose(event.dataTransfer.files[0]);
   }
 
-  const ready = !!file && (mode === "new" ? !!title.trim() && (collection !== NEW_COLLECTION || !!newCollection.trim()) : !!adId);
+  // A suspected duplicate has to be answered before a new ad is created.
+  const undecided = mode === "new" && (checking || (!!match && !keepAsNew));
+  const ready =
+    !!file && !undecided && (mode === "new" ? !!title.trim() && (collection !== NEW_COLLECTION || !!newCollection.trim()) : !!adId);
   const busy = phase !== "idle";
 
   async function submit(event: FormEvent) {
@@ -175,6 +209,31 @@ export function UploadForm({ collections, ads, maxMb, presetAdId, onDone }: Prop
         <p role="alert" className="text-destructive">
           {fileError}
         </p>
+      )}
+
+      {mode === "new" && match && !keepAsNew && (
+        <div role="status" className="flex flex-col gap-3 rounded-lg border bg-subtle p-3">
+          <p>
+            {match.sameFile ? "A file with this name was already uploaded to " : "This looks like a version of "}
+            <span className="font-medium">{match.title}</span> (latest is v{match.latestVersion}). Upload it as v{match.latestVersion + 1}{" "}
+            instead?
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                setMode("version");
+                setAdId(match.adId);
+              }}
+            >
+              Upload as new version
+            </Button>
+            <Button type="button" size="sm" variant="outline" onClick={() => setKeepAsNew(true)}>
+              Keep as a new ad
+            </Button>
+          </div>
+        </div>
       )}
 
       <Tabs value={mode} onValueChange={(value) => setMode(value as UploadTarget["mode"])}>

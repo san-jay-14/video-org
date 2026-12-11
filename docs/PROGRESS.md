@@ -19,6 +19,7 @@
 - Phase 7: done. axe (serious or critical) clean on login, empty library, library, upload dialog, review page, composer and export dialog. Keyboard-only pass, offline note retry, failed video state, secret scan of .next/static (N3). Perf: open with 300 comments about 1.1 s (budget 1.5 s), scrub drag 30 steps 0 long tasks. Shots viewed at 1440, 1024 and 390.
 - Phase 8: skipped (owner: do not deploy yet).
 - Phase 9: done. README, MANUAL_CHECKS, FINAL_REPORT. `npm run verify` green from a fresh clone with `npm ci` (44 unit, 65 e2e). Last green verify 2026-12-11. Pushed to origin/main at the owner's request after Phase 9.
+- Follow-up (owner request, 2026-12-11): @mentions, general notes, duplicate-upload check, light and dark themes, stacked version cards, thumbnail shape option, sturdier ad updates. Migration 0002 applied. Committed locally, not pushed.
 
 ## Blockers
-None.
+- Perf budget "open with 300 comments < 1.5 s" is borderline after the 2026-12-11 follow-up: 1.25 to 2.56 s over 8 runs (was about 1.1 s). The machine and Supabase latency were also noisy that day (a login took 17 s once). Not yet diagnosed. Next step: compare against the previous commit on a quiet machine, then profile the review page (server time and CommentText/mentions render). Do not widen the budget. All other tests passed in the last full verify (70 unit, 77 e2e).

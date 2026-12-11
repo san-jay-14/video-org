@@ -175,6 +175,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           duration_sec: number | null
+          file_name: string | null
           id: string
           number: number
           ready_at: string | null
@@ -189,6 +190,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           duration_sec?: number | null
+          file_name?: string | null
           id?: string
           number: number
           ready_at?: string | null
@@ -202,6 +204,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           duration_sec?: number | null
+          file_name?: string | null
           id?: string
           number?: number
           ready_at?: string | null

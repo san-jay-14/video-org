@@ -28,7 +28,7 @@ function lines(prefix: string, body: string, indent: string, continuation: strin
 
 function notes(threads: Thread[], noteContinuation: string, replyIndent: string, replyContinuation: string) {
   return threads.flatMap(({ comment, replies }) => [
-    ...lines(`[${formatTimecode(comment.timestampSec ?? 0)}] ${comment.authorName}: `, comment.body, "", noteContinuation),
+    ...lines(`[${comment.timestampSec === null ? "General" : formatTimecode(comment.timestampSec)}] ${comment.authorName}: `, comment.body, "", noteContinuation),
     ...replies.flatMap((r) => lines(`Reply, ${r.authorName}: `, r.body, replyIndent, replyContinuation)),
   ]);
 }

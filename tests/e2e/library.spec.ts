@@ -134,3 +134,86 @@ test("a missing collection shows not found", async ({ page }) => {
   await page.goto("/collections/00000000-0000-0000-0000-000000000000");
   await expect(page.getByRole("heading", { name: "Not found" })).toBeVisible();
 });
+
+test("moving an ad to a collection and back to none works, and survives one expired-session response", async ({ page }) => {
+  const collectionId = await seedCollection(`${PREFIX} Box`);
+  await seedAd({ title: `${PREFIX} Mover` });
+  await page.goto(`/?q=${PREFIX}`);
+
+  // The first save is rejected as if the session had expired; the page refreshes it and tries again.
+  let rejected = false;
+  await page.route(/\/rest\/v1\/ads\?/, (route) => {
+    if (route.request().method() === "PATCH" && !rejected) {
+      rejected = true;
+      return route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ code: "PGRST301", message: "JWT expired" }) });
+    }
+    return route.continue();
+  });
+
+  await page.getByRole("button", { name: `Actions for ${PREFIX} Mover` }).click();
+  await page.getByRole("menuitem", { name: "Move to collection" }).click();
+  await page.getByRole("menuitemradio", { name: `${PREFIX} Box` }).click();
+  await expect(card(page, `${PREFIX} Mover`)).toContainText(`${PREFIX} Box`);
+  expect(rejected).toBe(true);
+  const stored = () => service.from("ads").select("collection_id").eq("title", `${PREFIX} Mover`).single();
+  expect((await stored()).data!.collection_id).toBe(collectionId);
+
+  await page.getByRole("button", { name: `Actions for ${PREFIX} Mover` }).click();
+  await page.getByRole("menuitem", { name: "Move to collection" }).click();
+  await page.getByRole("menuitemradio", { name: "No collection" }).click();
+  await expect(card(page, `${PREFIX} Mover`)).toContainText("No collection");
+  expect((await stored()).data!.collection_id).toBeNull();
+});
+
+test("an ad with several versions shows up to three stacked cards", async ({ page }) => {
+  const addVersions = async (adId: string, count: number) => {
+    for (let number = 2; number <= count + 1; number++) {
+      await service.from("versions").insert({
+        ad_id: adId, number, video_key: `${PREFIX}/stack-${adId}-${number}.webm`, content_type: "video/webm", ready_at: new Date().toISOString(),
+      });
+    }
+  };
+  await seedAd({ title: `${PREFIX} Single` });
+  await addVersions(await seedAd({ title: `${PREFIX} Double` }), 1);
+  await addVersions(await seedAd({ title: `${PREFIX} Many` }), 5);
+  // A version still uploading doesn't count.
+  const pending = await seedAd({ title: `${PREFIX} Pending` });
+  await service.from("versions").insert({ ad_id: pending, number: 2, video_key: `${PREFIX}/p.webm`, content_type: "video/webm" });
+
+  await page.goto(`/?q=${PREFIX}`);
+  const stack = (title: string) => page.locator("[data-stack]", { has: card(page, title) });
+  await expect(stack(`${PREFIX} Many`)).toHaveAttribute("data-stack", "2");
+  await expect(stack(`${PREFIX} Double`)).toHaveAttribute("data-stack", "1");
+  await expect(page.locator("[data-stack]", { has: card(page, `${PREFIX} Single`) })).toHaveCount(0);
+  await expect(page.locator("[data-stack]", { has: card(page, `${PREFIX} Pending`) })).toHaveCount(0);
+});
+
+test("the thumbnail shape can be chosen, applies to every card and is remembered", async ({ page }) => {
+  await seedAd({ title: `${PREFIX} Shape A` });
+  await seedAd({ title: `${PREFIX} Shape B` });
+  await page.goto(`/?q=${PREFIX}`);
+
+  const frame = (title: string) => card(page, title).locator("div.relative.overflow-hidden").first();
+  const ratioOf = async (title: string) => {
+    const box = (await frame(title).boundingBox())!;
+    return box.width / box.height;
+  };
+  expect(await ratioOf(`${PREFIX} Shape A`)).toBeCloseTo(16 / 9, 1);
+
+  const select = page.getByRole("combobox", { name: "Thumbnail shape" });
+  await expect(select).toContainText("16:9");
+  await select.click();
+  await page.getByRole("option", { name: /9:16/ }).click();
+  await expect(select).toContainText("9:16");
+  await expect.poll(() => ratioOf(`${PREFIX} Shape A`)).toBeCloseTo(9 / 16, 1);
+  expect(await ratioOf(`${PREFIX} Shape B`)).toBeCloseTo(9 / 16, 1);
+
+  // Remembered, and rendered by the server so there is no flash of the other shape.
+  await page.reload();
+  await expect(page.getByRole("combobox", { name: "Thumbnail shape" })).toContainText("9:16");
+  expect(await ratioOf(`${PREFIX} Shape A`)).toBeCloseTo(9 / 16, 1);
+
+  await page.getByRole("combobox", { name: "Thumbnail shape" }).click();
+  await page.getByRole("option", { name: /16:9/ }).click();
+  await expect.poll(() => ratioOf(`${PREFIX} Shape A`)).toBeCloseTo(16 / 9, 1);
+});
