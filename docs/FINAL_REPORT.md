@@ -31,7 +31,7 @@ Every choice the documents didn't settle is a dated line in `docs/DECISIONS.md`.
 
 ## Known limits
 
-- **Not deployed.** Local commits only; nothing has been pushed to `origin`.
+- **Not deployed.** The code is pushed to `origin/main` on GitHub.
 - Only `admin@videorg.test` and `e2e@videorg.test` exist. Real teammates still need adding (README, "Add a teammate").
 - A comment's frame can show for the author a moment before teammates see it.
 - Notes are plain text: no mentions, attachments or drawing on the frame.

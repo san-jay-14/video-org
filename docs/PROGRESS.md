@@ -18,7 +18,7 @@
 - Phase 6: done. Status select, export dialog (Claude prompt and plain text, resolved filter, copy, download), version switching. AC-20 exact-format unit tests (11) plus dialog e2e.
 - Phase 7: done. axe (serious or critical) clean on login, empty library, library, upload dialog, review page, composer and export dialog. Keyboard-only pass, offline note retry, failed video state, secret scan of .next/static (N3). Perf: open with 300 comments about 1.1 s (budget 1.5 s), scrub drag 30 steps 0 long tasks. Shots viewed at 1440, 1024 and 390.
 - Phase 8: skipped (owner: do not deploy yet).
-- Phase 9: done. README, MANUAL_CHECKS, FINAL_REPORT. `npm run verify` green from a fresh clone with `npm ci` (44 unit, 65 e2e). Last green verify 2026-12-11. Local commits only; nothing pushed.
+- Phase 9: done. README, MANUAL_CHECKS, FINAL_REPORT. `npm run verify` green from a fresh clone with `npm ci` (44 unit, 65 e2e). Last green verify 2026-12-11. Pushed to origin/main at the owner's request after Phase 9.
 
 ## Blockers
 None.
