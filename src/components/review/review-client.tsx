@@ -16,7 +16,7 @@ import { toast } from "sonner";
 import type { CommentActions } from "./comment-item";
 import { ExportDialog } from "./export-dialog";
 import { CommentsPanel, type Filter } from "./comments-panel";
-import type { Draft } from "./composer";
+import type { Attachment } from "./composer";
 import { PeopleProvider, type People } from "./people";
 import { Player, type Marker, type PlayerHandle } from "./player";
 import { useComments } from "./use-comments";
@@ -46,8 +46,8 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
   );
   const [activeId, setActiveId] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(deepTarget);
-  const [draft, setDraft] = useState<Draft | null>(null);
-  const draftRef = useRef<Draft | null>(null);
+  const [attachment, setAttachment] = useState<Attachment | null>(null);
+  const attachmentRef = useRef<Attachment | null>(null);
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [status, setStatus] = useState(ad.status);
@@ -98,47 +98,46 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
     if (focusId) document.getElementById(`comment-${focusId}`)?.scrollIntoView({ block: "nearest" });
   }, [focusId]);
 
-  const updateDraft = (next: Draft | null) => {
-    draftRef.current = next;
-    setDraft(next);
+  const updateAttachment = (next: Attachment | null) => {
+    attachmentRef.current = next;
+    setAttachment(next);
   };
 
-  /** A general note: no time, no frame, and the video keeps playing. */
-  const startDraft = useCallback(() => {
-    if (!draftRef.current) updateDraft({ key: Date.now(), time: null, frame: null, previewUrl: null });
-  }, []);
-
-  /** Pins the note to the video: pauses, locks the time and captures the frame on screen. Opens a note if none is open. */
-  const pinDraft = useCallback(() => {
+  /** Pins the note to the video: pauses, locks the time and captures the frame on screen. */
+  const attachFrame = useCallback(() => {
     const video = player.current?.getVideo();
-    const current = draftRef.current;
-    if (!video || current?.time != null) return;
+    if (!video || attachmentRef.current) return;
     video.pause();
     const time = Math.round(video.currentTime * 1000) / 1000;
     // drawImage runs synchronously here, so the frame is exactly the one on screen.
     const frame = video.videoWidth ? captureFrame(video, 1280) : null;
-    const next: Draft = { key: current?.key ?? Date.now(), time, frame, previewUrl: null };
-    updateDraft(next);
+    const next: Attachment = { time, frame, previewUrl: null };
+    updateAttachment(next);
     frame
       ?.then((blob) => {
         const url = URL.createObjectURL(blob);
-        if (draftRef.current === next) updateDraft({ ...next, previewUrl: url });
+        if (attachmentRef.current === next) updateAttachment({ ...next, previewUrl: url });
         else URL.revokeObjectURL(url);
       })
       .catch(() => {});
   }, []);
 
-  const cancelDraft = useCallback(() => {
-    if (draftRef.current?.previewUrl) URL.revokeObjectURL(draftRef.current.previewUrl);
-    updateDraft(null);
+  const detachFrame = useCallback(() => {
+    if (attachmentRef.current?.previewUrl) URL.revokeObjectURL(attachmentRef.current.previewUrl);
+    updateAttachment(null);
   }, []);
 
-  const submitDraft = useCallback(
+  const submitNote = useCallback(
     (body: string) => {
-      const current = draftRef.current;
-      if (!current) return;
-      const id = add({ body, parentId: null, timestampSec: current.time, frame: current.frame, previewUrl: current.previewUrl });
-      updateDraft(null);
+      const current = attachmentRef.current;
+      const id = add({
+        body,
+        parentId: null,
+        timestampSec: current?.time ?? null,
+        frame: current?.frame ?? null,
+        previewUrl: current?.previewUrl ?? null,
+      });
+      updateAttachment(null);
       setFilter("open");
       setFocusId(id);
     },
@@ -173,11 +172,11 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
           break;
         case "c":
         case "C":
-          pinDraft();
+          attachFrame();
           break;
         case "Escape":
-          if (!draftRef.current) return;
-          cancelDraft();
+          if (!attachmentRef.current) return;
+          detachFrame();
           break;
         case "ArrowLeft":
           handle.seekBy(-step);
@@ -200,7 +199,7 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [pinDraft, cancelDraft]);
+  }, [attachFrame, detachFrame]);
 
   return (
     <PeopleProvider value={people}>
@@ -269,11 +268,10 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
             highlightId={focusId ?? activeId}
             meId={me.id}
             actions={actions}
-            draft={draft}
-            onStartDraft={startDraft}
-            onPinDraft={pinDraft}
-            onCancelDraft={cancelDraft}
-            onSubmitDraft={submitDraft}
+            attachment={attachment}
+            onAttachFrame={attachFrame}
+            onDetachFrame={detachFrame}
+            onSubmitNote={submitNote}
           />
         </div>
 

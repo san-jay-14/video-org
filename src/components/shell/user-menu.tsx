@@ -28,15 +28,19 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="rounded-full">
+      <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors hover:bg-border/60 data-[state=open]:bg-border/60">
         <span className="sr-only">Account menu</span>
         <Avatar aria-hidden>
           <AvatarFallback className="bg-brand-subtle text-xs font-medium text-brand">
             {initials(name)}
           </AvatarFallback>
         </Avatar>
+        <span aria-hidden className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium">{name}</span>
+          <span className="block truncate text-xs text-muted-foreground">{email}</span>
+        </span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-56">
+      <DropdownMenuContent side="top" align="start" className="min-w-56">
         <DropdownMenuLabel className="font-normal">
           <div className="font-medium text-foreground">{name}</div>
           <div className="text-muted-foreground">{email}</div>

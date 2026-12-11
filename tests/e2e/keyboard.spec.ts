@@ -61,12 +61,10 @@ test("review page and export dialog are reachable and operable", async ({ page }
   await page.goto(`/ads/${adId}`);
   await expect(page.locator("li[id^=comment-]")).toHaveCount(1);
 
-  await tabThrough(page, ["Play or pause", "Seek", "Version", "Status", "Export", "Reply", "Resolve", "Add a note"]);
+  await tabThrough(page, ["Play or pause", "Seek", "Version", "Status", "Export", "Reply", "Resolve", "Note", "Attach frame"]);
 
-  // Keyboard-only: start a note from the idle field, write, send.
-  await page.getByRole("button", { name: "Add a note" }).focus();
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("textbox", { name: "Note" })).toBeFocused();
+  // Keyboard-only: write in the note field and send.
+  await page.getByRole("textbox", { name: "Note" }).focus();
   await page.keyboard.type("Typed without a mouse");
   await page.keyboard.press("Enter");
   await expect(page.locator("li[id^=comment-]").filter({ hasText: "Typed without a mouse" })).toBeVisible();

@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -21,6 +22,9 @@ type Props = {
 
 export function AppShell({ appName, collections, total, user, children }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
+  // Search filters the library, so the review page has nothing for it to do.
+  const showSearch = !usePathname().startsWith("/ads/");
+  const account = <UserMenu name={user.name} email={user.email} />;
   const brand = (
     <Link href="/" className="px-5 text-base font-semibold">
       {appName}
@@ -29,9 +33,12 @@ export function AppShell({ appName, collections, total, user, children }: Props)
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="sticky top-0 hidden h-screen flex-col overflow-y-auto border-r bg-subtle lg:flex">
+      <aside className="sticky top-0 hidden h-screen flex-col border-r bg-subtle lg:flex">
         <div className="flex h-14 shrink-0 items-center">{brand}</div>
-        <SidebarNav collections={collections} total={total} />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <SidebarNav collections={collections} total={total} />
+        </div>
+        <div className="shrink-0 border-t p-3">{account}</div>
       </aside>
 
       <div className="flex min-w-0 flex-col">
@@ -43,15 +50,17 @@ export function AppShell({ appName, collections, total, user, children }: Props)
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="w-[260px] bg-subtle p-0">
-              <SheetTitle className="flex h-14 items-center px-5">{appName}</SheetTitle>
+              <SheetTitle className="flex h-14 shrink-0 items-center px-5">{appName}</SheetTitle>
               <SheetDescription className="sr-only">Navigate collections</SheetDescription>
-              <SidebarNav collections={collections} total={total} onNavigate={() => setMenuOpen(false)} />
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                <SidebarNav collections={collections} total={total} onNavigate={() => setMenuOpen(false)} />
+              </div>
+              <div className="shrink-0 border-t p-3">{account}</div>
             </SheetContent>
           </Sheet>
-          <SearchBox />
-          <div className="ml-auto flex items-center gap-3">
+          {showSearch && <SearchBox />}
+          <div className="ml-auto">
             <UploadButton />
-            <UserMenu name={user.name} email={user.email} />
           </div>
         </header>
         <main className="flex-1">{children}</main>

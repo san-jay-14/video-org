@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Thread } from "@/lib/comments-reducer";
 import { CommentItem, type CommentActions } from "./comment-item";
-import { Composer, type Draft } from "./composer";
+import { Composer, type Attachment } from "./composer";
 
 export type Filter = "open" | "all";
 
@@ -15,11 +15,10 @@ type Props = {
   highlightId: string | null;
   meId: string;
   actions: CommentActions;
-  draft: Draft | null;
-  onStartDraft: () => void;
-  onPinDraft: () => void;
-  onCancelDraft: () => void;
-  onSubmitDraft: (body: string) => void;
+  attachment: Attachment | null;
+  onAttachFrame: () => void;
+  onDetachFrame: () => void;
+  onSubmitNote: (body: string) => void;
 };
 
 export function CommentsPanel({
@@ -29,11 +28,10 @@ export function CommentsPanel({
   highlightId,
   meId,
   actions,
-  draft,
-  onStartDraft,
-  onPinDraft,
-  onCancelDraft,
-  onSubmitDraft,
+  attachment,
+  onAttachFrame,
+  onDetachFrame,
+  onSubmitNote,
 }: Props) {
   const visible = useMemo(() => (filter === "open" ? threads.filter((t) => !t.comment.resolved) : threads), [threads, filter]);
 
@@ -73,7 +71,7 @@ export function CommentsPanel({
         )}
       </div>
 
-      <Composer draft={draft} onStart={onStartDraft} onPin={onPinDraft} onCancel={onCancelDraft} onSubmit={onSubmitDraft} />
+      <Composer attachment={attachment} onAttach={onAttachFrame} onDetach={onDetachFrame} onSubmit={onSubmitNote} />
     </aside>
   );
 }

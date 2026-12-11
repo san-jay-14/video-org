@@ -287,12 +287,11 @@ test("switching versions shows that version's video and notes", async ({ page })
   await readyVideo(page);
 });
 
-test("a note written from the idle box is general: no frame, no time, and the video keeps playing", async ({ page }) => {
+test("a note written without attaching a frame is general: no frame, no time, and the video keeps playing", async ({ page }) => {
   const { versionId } = await openReview(page, "General note");
   await page.locator("body").press("Space");
   await expect.poll(() => paused(page)).toBe(false);
 
-  await page.getByRole("button", { name: "Add a note" }).click();
   expect(await paused(page)).toBe(false);
   await expect(page.getByAltText("Frame captured for this note")).toHaveCount(0);
   await page.getByRole("textbox", { name: "Note" }).fill("Overall pacing is good");
@@ -310,10 +309,9 @@ test("a note written from the idle box is general: no frame, no time, and the vi
   expect(await paused(page)).toBe(false);
 });
 
-test("Attach frame turns a general draft into one pinned to the current frame, keeping the text", async ({ page }) => {
+test("Attach frame pins the note to the current frame and keeps the text", async ({ page }) => {
   const { versionId } = await openReview(page, "Attach frame");
   await page.evaluate(() => (document.querySelector("video")!.currentTime = 3));
-  await page.getByRole("button", { name: "Add a note" }).click();
   await page.getByRole("textbox", { name: "Note" }).fill("Draft text");
   await page.getByRole("button", { name: "Attach frame" }).click();
 
@@ -329,9 +327,8 @@ test("Attach frame turns a general draft into one pinned to the current frame, k
     .toBeTruthy();
 });
 
-test("pressing C with a general draft open pins it instead of typing a letter", async ({ page }) => {
+test("pressing C outside the box attaches the frame instead of typing a letter", async ({ page }) => {
   await openReview(page, "C pins");
-  await page.getByRole("button", { name: "Add a note" }).click();
   await page.getByRole("textbox", { name: "Note" }).fill("typed");
   // C typed inside the box is just a letter.
   await page.getByRole("textbox", { name: "Note" }).press("c");
@@ -344,6 +341,26 @@ test("pressing C with a general draft open pins it instead of typing a letter", 
   await expect(page.getByRole("textbox", { name: "Note" })).toHaveValue("typedc");
 });
 
+test("Remove frame detaches the frame, keeps the text and sends a general note", async ({ page }) => {
+  const { versionId } = await openReview(page, "Remove frame");
+  const box = page.getByRole("textbox", { name: "Note" });
+  await box.fill("Keep this text");
+  await page.getByRole("button", { name: "Attach frame" }).click();
+  await expect(page.getByAltText("Frame captured for this note")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Attach frame" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Remove frame" }).click();
+  await expect(page.getByAltText("Frame captured for this note")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Attach frame" })).toBeVisible();
+  await expect(box).toHaveValue("Keep this text");
+
+  await box.press("Enter");
+  await expect(row(page, "Keep this text")).toContainText("General");
+  await expect
+    .poll(async () => (await service.from("comments").select("timestamp_sec, frame_path").eq("version_id", versionId)).data?.[0])
+    .toEqual({ timestamp_sec: null, frame_path: null });
+});
+
 test("typing @ suggests teammates, inserts the pick, and the note shows the mention", async ({ page }) => {
   const { adId, versionId } = await openReview(page, "Mentions");
   const other = await otherUserId();
@@ -351,7 +368,6 @@ test("typing @ suggests teammates, inserts the pick, and the note shows the ment
   const name = profile!.display_name;
   const box = page.getByRole("textbox", { name: "Note" });
 
-  await page.getByRole("button", { name: "Add a note" }).click();
   await box.pressSequentially(`ping @${name.slice(0, 2)}`);
   const list = page.getByRole("listbox", { name: "Mention a teammate" });
   await expect(list.getByRole("option", { name: `@${name}` })).toBeVisible();
@@ -370,8 +386,7 @@ test("typing @ suggests teammates, inserts the pick, and the note shows the ment
     .poll(async () => (await service.from("comments").select("body").eq("version_id", versionId)).data?.[0]?.body)
     .toBe(`ping @${name} please check`);
 
-  // Escape closes the list without cancelling the note.
-  await page.getByRole("button", { name: "Add a note" }).click();
+  // Escape closes the suggestions and leaves the box alone.
   await box.pressSequentially("@");
   await expect(list).toBeVisible();
   await box.press("Escape");

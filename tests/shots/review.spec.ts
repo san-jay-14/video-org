@@ -72,7 +72,7 @@ for (const size of SIZES) {
       await page.keyboard.press("Escape");
 
       // A general note, with the teammate suggestions open.
-      await page.getByRole("button", { name: "Add a note" }).click();
+      await page.getByRole("textbox", { name: "Note" }).fill("");
       await page.getByRole("textbox", { name: "Note" }).pressSequentially("Overall this works. @");
       await page.getByRole("listbox", { name: "Mention a teammate" }).waitFor();
       await shoot(page, size.name, "review-mention");
