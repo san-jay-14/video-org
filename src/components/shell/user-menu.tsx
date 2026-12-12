@@ -36,7 +36,7 @@ function PlainUserMenu({ name, email }: { name: string; email: string }) {
       <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors hover:bg-border/60 data-[state=open]:bg-border/60">
         <span className="sr-only">Account menu</span>
         <Avatar aria-hidden>
-          <AvatarFallback className="bg-brand-subtle text-xs font-medium text-brand">
+          <AvatarFallback className="bg-brand-subtle text-xs font-medium text-brand-ink">
             {initials(name)}
           </AvatarFallback>
         </Avatar>

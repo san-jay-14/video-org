@@ -29,21 +29,15 @@ export function GlassUserMenu({ name, email }: { name: string; email: string }) 
 
   return (
     <GlassMenu>
-      {/* A plain row: glass here was frosted grey in dark mode, with too little contrast for the name. */}
-      <GlassMenuTrigger asChild>
-        <button
-          type="button"
-          className="flex w-full items-center gap-3 rounded-xl p-2 text-left outline-none transition-colors hover:bg-foreground/6 focus-visible:ring-2 focus-visible:ring-ring data-[popup-open]:bg-foreground/8"
-        >
-          <span className="sr-only">Account menu</span>
-          <Avatar aria-hidden>
-            <AvatarFallback className="bg-brand-subtle text-xs font-medium text-brand">{initials(name)}</AvatarFallback>
-          </Avatar>
-          <span aria-hidden className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium">{name}</span>
-            <span className="block truncate text-xs text-muted-foreground">{email}</span>
-          </span>
-        </button>
+      <GlassMenuTrigger className="h-14! w-full justify-start! gap-3! bg-white/80! px-3! text-left text-neutral-900! dark:bg-[#1c2230]! dark:text-white!">
+        <span className="sr-only">Account menu</span>
+        <Avatar aria-hidden>
+          <AvatarFallback className="bg-brand-subtle text-xs font-medium text-brand-ink">{initials(name)}</AvatarFallback>
+        </Avatar>
+        <span aria-hidden className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold">{name}</span>
+          <span className="block truncate text-xs font-normal opacity-70">{email}</span>
+        </span>
       </GlassMenuTrigger>
       <GlassMenuContent side="top" align="start" className="min-w-60">
         <GlassMenuGroup>

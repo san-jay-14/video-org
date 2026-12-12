@@ -3,18 +3,12 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Folder, Library, MoreHorizontal, Plus } from "lucide-react";
+import { Folder, Library, Plus } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { ConfirmDialog } from "@/components/library/confirm-dialog";
 import { NameDialog } from "@/components/library/name-dialog";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { CollectionMenu } from "./collection-menu";
 import type { CollectionSummary } from "@/lib/library";
 import { getBrowserClient } from "@/lib/supabase/browser";
 import { cn } from "@/lib/utils";
@@ -22,7 +16,7 @@ import { cn } from "@/lib/utils";
 const linkClass = (active: boolean) =>
   cn(
     "flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2.5 py-2 transition-colors",
-    active ? "bg-brand-subtle font-medium text-brand" : "text-foreground hover:bg-foreground/6",
+    active ? "bg-brand-subtle font-medium text-brand-ink" : "text-foreground hover:bg-foreground/6",
   );
 
 export function SidebarNav({
@@ -111,24 +105,7 @@ export function SidebarNav({
               <span className="min-w-0 flex-1 truncate">{collection.name}</span>
               <span className="text-muted-foreground tabular-nums">{collection.count}</span>
             </Link>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={`Actions for ${collection.name}`}
-                  className="shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 max-lg:opacity-100"
-                >
-                  <MoreHorizontal />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={() => setRenaming(collection)}>Rename</DropdownMenuItem>
-                <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(collection)}>
-                  Delete
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <CollectionMenu name={collection.name} onRename={() => setRenaming(collection)} onDelete={() => setDeleting(collection)} />
           </div>
         );
       })}
@@ -142,7 +119,7 @@ export function SidebarNav({
           autoFocus
           onKeyDown={onNewKeyDown}
           onBlur={create}
-          className="h-8"
+          fieldSize="sm"
         />
       ) : (
         <button

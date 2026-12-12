@@ -22,16 +22,8 @@ export function UploadDialog({ open, adId, collections, ads, maxMb, onClose }: P
           <DialogDescription className="sr-only">Upload a video as a new ad or a new version.</DialogDescription>
         </DialogHeader>
         {open && (
-          <div className="-mx-1 min-h-0 overflow-y-auto px-1 py-1">
-            <UploadForm
-              collections={collections}
-              ads={ads}
-              maxMb={maxMb}
-              presetAdId={adId}
-              onDone={onClose}
-            />
-          </div>
-        )}
+        <UploadForm collections={collections} ads={ads} maxMb={maxMb} presetAdId={adId} onDone={onClose} />
+      )}
       </DialogContent>
     </Dialog>
   );

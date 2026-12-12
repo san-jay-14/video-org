@@ -31,7 +31,7 @@ for (const size of SIZES) {
     const dialog = page.getByRole("dialog", { name: "Upload" });
     await shoot(page, size.name, "upload-empty");
 
-    await dialog.locator("input[type=file]").setInputFiles("tests/fixtures/sample.webm");
+    await dialog.locator("input[type=file]").setInputFiles({ name: "__e2e__-shot.webm", mimeType: "video/webm", buffer: fs.readFileSync("tests/fixtures/sample.webm") });
     await dialog.getByRole("combobox", { name: "Collection" }).click();
     await shoot(page, size.name, "upload-collection-select");
     await page.getByRole("option", { name: "New collection" }).click();
@@ -55,7 +55,7 @@ for (const size of SIZES) {
     await page.goto("/");
     await page.getByRole("button", { name: "Upload", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Upload" });
-    await dialog.locator("input[type=file]").setInputFiles("tests/fixtures/sample.webm");
+    await dialog.locator("input[type=file]").setInputFiles({ name: "__e2e__-shot.webm", mimeType: "video/webm", buffer: fs.readFileSync("tests/fixtures/sample.webm") });
     await dialog.getByRole("textbox", { name: "Title" }).fill(`${PREFIX} Progress shot`);
     await dialog.getByRole("button", { name: "Upload", exact: true }).click();
     await dialog.getByText("0%").waitFor();

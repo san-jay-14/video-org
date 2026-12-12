@@ -174,7 +174,7 @@ export function UploadForm({ collections, ads, maxMb, presetAdId, onDone }: Prop
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
+    <form onSubmit={submit} className="flex flex-col gap-3">
       <label
         htmlFor="upload-file"
         onDragOver={(e) => {
@@ -183,7 +183,7 @@ export function UploadForm({ collections, ads, maxMb, presetAdId, onDone }: Prop
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
-        className={`flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-dashed border-border-strong p-6 text-center transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand ${dragging ? "bg-brand-subtle" : "hover:bg-subtle"}`}
+        className={`flex cursor-pointer flex-col items-center gap-1 rounded-2xl border border-dashed border-border-strong p-4 text-center transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand ${dragging ? "bg-brand-subtle" : "hover:bg-subtle"}`}
       >
         <input
           id="upload-file"
@@ -253,9 +253,9 @@ export function UploadForm({ collections, ads, maxMb, presetAdId, onDone }: Prop
             <label htmlFor="upload-title" className="font-medium">
               Title
             </label>
-            <Input id="upload-title" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
+            <Input id="upload-title" value={title} maxLength={120} onValueChange={setTitle} />
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="grid gap-3 sm:grid-cols-2">
             <Select
               label="Collection"
               value={collection}
@@ -266,18 +266,6 @@ export function UploadForm({ collections, ads, maxMb, presetAdId, onDone }: Prop
                 { value: NEW_COLLECTION, label: "New collection" },
               ]}
             />
-            {collection === NEW_COLLECTION && (
-              <Input
-                aria-label="New collection name"
-                placeholder="Collection name"
-                maxLength={80}
-                value={newCollection}
-                onChange={(e) => setNewCollection(e.target.value)}
-                autoFocus
-              />
-            )}
-          </div>
-          <div className="flex flex-col gap-1.5">
             <Select
               label="Status"
               value={status}
@@ -285,6 +273,16 @@ export function UploadForm({ collections, ads, maxMb, presetAdId, onDone }: Prop
               options={STATUSES.map((s) => ({ value: s.value, label: s.label }))}
             />
           </div>
+          {collection === NEW_COLLECTION && (
+            <Input
+              aria-label="New collection name"
+              placeholder="Collection name"
+              maxLength={80}
+              value={newCollection}
+              onValueChange={setNewCollection}
+              autoFocus
+            />
+          )}
         </>
       ) : (
         <div className="flex flex-col gap-1.5">

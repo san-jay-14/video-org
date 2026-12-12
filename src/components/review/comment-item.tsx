@@ -97,7 +97,7 @@ function CommentBody({
 
   return (
     <div className="flex gap-2">
-      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-subtle text-[10px] font-semibold text-brand">
+      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-subtle text-[10px] font-semibold text-brand-ink">
         {initials(comment.authorName)}
       </span>
       <div className="min-w-0 flex-1">
@@ -110,7 +110,7 @@ function CommentBody({
             <button
               type="button"
               onClick={() => actions.seek(comment.timestampSec!)}
-              className="rounded-sm bg-brand-subtle px-1.5 py-0.5 text-xs font-medium tabular-nums text-brand hover:bg-brand hover:text-primary-foreground"
+              className="rounded-sm bg-brand-subtle px-1.5 py-0.5 text-xs font-medium tabular-nums text-brand-ink hover:bg-brand hover:text-primary-foreground"
             >
               {formatTimecode(comment.timestampSec)}
             </button>

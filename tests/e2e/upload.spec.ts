@@ -10,6 +10,10 @@ import { e2eUser, serviceClient } from "./helpers/supabase";
 const FIXTURE = "tests/fixtures/sample.webm";
 const service = serviceClient();
 
+// Uploaded under a name of its own: a file named like an ad that is already in the library gets the duplicate notice.
+const namedFixture = (name: string) => ({ name, mimeType: "video/webm", buffer: fs.readFileSync(FIXTURE) });
+const freshFixture = () => namedFixture(`${PREFIX}-zq9x.webm`);
+
 const dialog = (page: Page) => page.getByRole("dialog", { name: "Upload" });
 const card = (page: Page, title: string) => page.getByRole("link", { name: new RegExp(title) });
 
@@ -23,7 +27,7 @@ async function openUpload(page: Page) {
 
 async function uploadNewAd(page: Page, title: string, collectionName?: string) {
   await openUpload(page);
-  await dialog(page).locator("input[type=file]").setInputFiles(FIXTURE);
+  await dialog(page).locator("input[type=file]").setInputFiles(freshFixture());
   await dialog(page).getByRole("textbox", { name: "Title" }).fill(title);
   if (collectionName) {
     await dialog(page).getByRole("combobox", { name: "Collection" }).click();
@@ -63,12 +67,13 @@ test("AC-08 upload to a chosen collection appears there with a thumbnail", async
 });
 
 test("AC-09 a new version is v2 of the same ad and opens on it", async ({ page }) => {
+  test.setTimeout(60_000); // two real uploads to R2, 5 to 10 s each
   await uploadNewAd(page, `${PREFIX} Versioned`);
   await expect(page).toHaveURL(/\?v=1$/);
 
   await openUpload(page);
   await dialog(page).getByRole("radio", { name: "New version" }).click();
-  await dialog(page).locator("input[type=file]").setInputFiles(FIXTURE);
+  await dialog(page).locator("input[type=file]").setInputFiles(freshFixture());
   await dialog(page).getByRole("combobox", { name: "Ad", exact: true }).click();
   await page.getByRole("option", { name: `${PREFIX} Versioned` }).click();
   await dialog(page).getByRole("button", { name: "Upload", exact: true }).click();
@@ -228,7 +233,6 @@ test.describe("API validation", () => {
   });
 });
 
-const namedFixture = (name: string) => ({ name, mimeType: "video/webm", buffer: fs.readFileSync(FIXTURE) });
 
 test("a file whose name matches an existing ad offers to upload it as a new version", async ({ page }) => {
   const adId = await seedAd({ title: `${PREFIX} Hook test`, fileName: "hook_test_v1.webm" });

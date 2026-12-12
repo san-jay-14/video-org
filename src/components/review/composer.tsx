@@ -57,7 +57,7 @@ export function Composer({ attachment, onAttach, onDetach, onSubmit }: Props) {
             </button>
           </div>
           <div>
-            <span className="rounded-sm bg-brand-subtle px-1.5 py-0.5 text-xs font-medium tabular-nums text-brand">
+            <span className="rounded-sm bg-brand-subtle px-1.5 py-0.5 text-xs font-medium tabular-nums text-brand-ink">
               {formatTimecode(attachment.time)}
             </span>
             <p className="mt-1 text-xs text-muted-foreground">The frame and time are locked.</p>

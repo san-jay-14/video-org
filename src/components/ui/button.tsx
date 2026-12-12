@@ -18,8 +18,8 @@ const plainVariants = cva(
     variants: {
       variant: {
         ghost: "hover:bg-foreground/8 hover:text-foreground aria-expanded:bg-foreground/8 aria-expanded:text-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-        default: "bg-brand text-white shadow-sm hover:bg-brand-hover dark:text-neutral-950",
+        link: "text-brand-ink underline-offset-4 hover:underline",
+        default: "bg-brand text-neutral-950 shadow-sm hover:bg-brand-hover",
         outline: "border-border-strong bg-card backdrop-blur-sm hover:bg-foreground/6",
         secondary: "bg-foreground/6 hover:bg-foreground/10",
         destructive: "bg-destructive text-white shadow-sm hover:bg-destructive/90",
@@ -44,7 +44,7 @@ type Size = NonNullable<VariantProps<typeof plainVariants>["size"]>
 
 /** Tinted glass takes its colour from the button's own background class. */
 const glassColour: Record<"default" | "outline" | "secondary" | "destructive", string> = {
-  default: "bg-brand text-white dark:text-neutral-950",
+  default: "bg-brand text-neutral-950",
   destructive: "bg-destructive text-white",
   outline: "bg-white text-foreground dark:bg-[#252b3a] dark:text-white",
   secondary: "bg-white/70 text-foreground dark:bg-[#1c2230] dark:text-white",

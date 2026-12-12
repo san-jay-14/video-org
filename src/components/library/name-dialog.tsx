@@ -48,7 +48,7 @@ export function NameDialog({ open, onOpenChange, title, label, initial, submitLa
               id="name-dialog-input"
               value={value}
               maxLength={maxLength}
-              onChange={(e) => setValue(e.target.value)}
+              onValueChange={setValue}
               autoFocus
               onFocus={(e) => e.target.select()}
             />
