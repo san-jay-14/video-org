@@ -9,7 +9,7 @@ const styles: Record<AdStatus, string> = {
 
 export function StatusBadge({ status, className }: { status: AdStatus; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center rounded-sm px-2 py-0.5 text-xs font-medium", styles[status], className)}>
+    <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", styles[status], className)}>
       {statusLabel(status)}
     </span>
   );

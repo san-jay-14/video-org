@@ -1,11 +1,13 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { CollectionSummary } from "@/lib/library";
-import { UploadForm } from "./upload-form";
+
+
+const UploadDialog = dynamic(() => import("./upload-dialog").then((m) => m.UploadDialog));
 
 type OpenOptions = { adId?: string };
 const UploadContext = createContext<(options?: OpenOptions) => void>(() => {});
@@ -21,28 +23,26 @@ type Props = {
 
 export function UploadProvider({ collections, ads, maxMb, children }: Props) {
   const [state, setState] = useState<{ open: boolean; adId?: string }>({ open: false });
+  // The dialog is glass; its code loads the first time it is wanted, not with every page.
+  const [loaded, setLoaded] = useState(false);
   const close = () => setState({ open: false });
 
   return (
-    <UploadContext.Provider value={(options) => setState({ open: true, adId: options?.adId })}>
+    <UploadContext.Provider value={(options) => {
+        setLoaded(true);
+        setState({ open: true, adId: options?.adId });
+      }}>
       {children}
-      <Dialog open={state.open} onOpenChange={(open) => !open && close()}>
-        <DialogContent className="sm:max-w-[520px]">
-          <DialogHeader>
-            <DialogTitle>Upload</DialogTitle>
-            <DialogDescription className="sr-only">Upload a video as a new ad or a new version.</DialogDescription>
-          </DialogHeader>
-          {state.open && (
-            <UploadForm
-              collections={collections}
-              ads={ads}
-              maxMb={maxMb}
-              presetAdId={state.adId}
-              onDone={close}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+      {loaded && (
+        <UploadDialog
+          open={state.open}
+          adId={state.adId}
+          collections={collections}
+          ads={ads}
+          maxMb={maxMb}
+          onClose={close}
+        />
+      )}
     </UploadContext.Provider>
   );
 }

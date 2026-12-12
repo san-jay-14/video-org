@@ -4,19 +4,19 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MoreHorizontal } from "lucide-react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { toast } from "@/lib/toast";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  GlassMenu,
+  GlassMenuContent,
+  GlassMenuItem,
+  GlassMenuRadioGroup,
+  GlassMenuRadioItem,
+  GlassMenuSeparator,
+  GlassMenuSub,
+  GlassMenuSubContent,
+  GlassMenuSubTrigger,
+  GlassMenuTrigger,
+} from "@/components/liquid-glass/glass-menu";
 import type { CollectionSummary, LibraryAd } from "@/lib/library";
 import { relativeTime } from "@/lib/relative-time";
 import { STATUSES, isStatus } from "@/lib/status";
@@ -66,13 +66,13 @@ export function AdCard({
 
   return (
     <div className="group relative pt-4" data-stack={behind || undefined}>
-      {behind >= 2 && <div aria-hidden className="absolute inset-x-4 top-0 h-8 rounded-lg border border-border-strong bg-subtle" />}
-      {behind >= 1 && <div aria-hidden className="absolute inset-x-2 top-2 h-8 rounded-lg border border-border-strong bg-subtle" />}
-      <div className="relative rounded-lg border bg-background transition-colors hover:border-border-strong">
-        <Link href={`/ads/${ad.id}`} className="block rounded-lg">
-          <FrameImage src={thumbUrl} aspect={aspect} className="rounded-t-lg" />
+      {behind >= 2 && <div aria-hidden className="absolute inset-x-4 top-0 h-8 rounded-2xl border bg-card backdrop-blur" />}
+      {behind >= 1 && <div aria-hidden className="absolute inset-x-2 top-2 h-8 rounded-2xl border bg-card backdrop-blur" />}
+      <div className="relative rounded-2xl border bg-card shadow-[0_1px_2px_var(--shadow-color)] backdrop-blur-xl transition-shadow hover:shadow-popover">
+        <Link href={`/ads/${ad.id}`} className="block rounded-2xl">
+          <FrameImage src={thumbUrl} aspect={aspect} className="rounded-t-2xl" />
           <div className="flex flex-col gap-2 p-3">
-            <h3 className="truncate font-medium">{ad.title}</h3>
+            <h3 className="truncate text-[15px] font-semibold tracking-tight">{ad.title}</h3>
             <div className="flex items-center gap-2">
               <StatusBadge status={ad.status} />
               <span className="truncate text-xs text-muted-foreground" suppressHydrationWarning>
@@ -83,55 +83,52 @@ export function AdCard({
           </div>
         </Link>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="outline"
-              size="icon-sm"
-              aria-label={`Actions for ${ad.title}`}
-              className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 max-lg:opacity-100"
-            >
-              <MoreHorizontal />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuItem onSelect={() => setRenaming(true)}>Rename</DropdownMenuItem>
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger>Change status</DropdownMenuSubTrigger>
-              <DropdownMenuSubContent>
-                <DropdownMenuRadioGroup
+        <GlassMenu>
+          <GlassMenuTrigger
+            aria-label={`Actions for ${ad.title}`}
+            className="absolute top-2 right-2 size-10! px-0! opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[popup-open]:opacity-100 max-lg:opacity-100"
+          >
+            <MoreHorizontal />
+          </GlassMenuTrigger>
+          <GlassMenuContent align="end" side="bottom" className="w-52">
+            <GlassMenuItem onSelect={() => setRenaming(true)}>Rename</GlassMenuItem>
+            <GlassMenuSub>
+              <GlassMenuSubTrigger>Change status</GlassMenuSubTrigger>
+              <GlassMenuSubContent>
+                <GlassMenuRadioGroup
                   value={ad.status}
                   onValueChange={(value) => isStatus(value) && update({ status: value })}
                 >
                   {STATUSES.map((s) => (
-                    <DropdownMenuRadioItem key={s.value} value={s.value}>
+                    <GlassMenuRadioItem closeOnSelect key={s.value} value={s.value}>
                       {s.label}
-                    </DropdownMenuRadioItem>
+                    </GlassMenuRadioItem>
                   ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger>Move to collection</DropdownMenuSubTrigger>
-              <DropdownMenuSubContent>
-                <DropdownMenuRadioGroup
+                </GlassMenuRadioGroup>
+              </GlassMenuSubContent>
+            </GlassMenuSub>
+            <GlassMenuSub>
+              <GlassMenuSubTrigger>Move to collection</GlassMenuSubTrigger>
+              <GlassMenuSubContent>
+                <GlassMenuRadioGroup
                   value={ad.collectionId ?? NONE}
                   onValueChange={(value) => update({ collection_id: value === NONE ? null : value })}
                 >
-                  <DropdownMenuRadioItem value={NONE}>No collection</DropdownMenuRadioItem>
+                  <GlassMenuRadioItem closeOnSelect value={NONE}>No collection</GlassMenuRadioItem>
                   {collections.map((c) => (
-                    <DropdownMenuRadioItem key={c.id} value={c.id}>
+                    <GlassMenuRadioItem closeOnSelect key={c.id} value={c.id}>
                       {c.name}
-                    </DropdownMenuRadioItem>
+                    </GlassMenuRadioItem>
                   ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-            <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
+                </GlassMenuRadioGroup>
+              </GlassMenuSubContent>
+            </GlassMenuSub>
+            <GlassMenuSeparator />
+            <GlassMenuItem destructive onSelect={() => setDeleting(true)}>
               Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+            </GlassMenuItem>
+          </GlassMenuContent>
+        </GlassMenu>
 
         {renaming && (
           <NameDialog

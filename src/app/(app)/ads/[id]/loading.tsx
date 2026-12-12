@@ -2,8 +2,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
   return (
-    <div className="flex flex-col lg:h-[calc(100vh-3.5rem)]" aria-busy="true">
-      <div className="flex h-12 shrink-0 items-center gap-3 border-b px-4 lg:px-6">
+    <div className="flex flex-col lg:h-screen" aria-busy="true">
+      <div className="flex h-16 shrink-0 items-center gap-3 border-b px-4 lg:px-6">
         <Skeleton className="h-5 w-64" />
         <Skeleton className="h-7 w-20" />
         <Skeleton className="h-7 w-32" />
@@ -16,7 +16,7 @@ export default function Loading() {
           </div>
         </div>
         <div className="border-t lg:border-t-0 lg:border-l">
-          <div className="flex h-12 items-center border-b px-4">
+          <div className="flex h-16 items-center border-b px-4">
             <Skeleton className="h-4 w-24" />
           </div>
           {[0, 1, 2].map((i) => (

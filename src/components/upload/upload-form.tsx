@@ -6,8 +6,8 @@ import { FileVideo, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select } from "@/components/ui/select";
+import { GlassTabs } from "@/components/liquid-glass";
 import type { CollectionSummary } from "@/lib/library";
 import { STATUSES, isStatus, type AdStatus } from "@/lib/status";
 import { getBrowserClient } from "@/lib/supabase/browser";
@@ -236,16 +236,16 @@ export function UploadForm({ collections, ads, maxMb, presetAdId, onDone }: Prop
         </div>
       )}
 
-      <Tabs value={mode} onValueChange={(value) => setMode(value as UploadTarget["mode"])}>
-        <TabsList aria-label="Upload as" className="w-full">
-          <TabsTrigger value="new" aria-controls={undefined}>
-            New ad
-          </TabsTrigger>
-          <TabsTrigger value="version" disabled={!ads.length} aria-controls={undefined}>
-            New version
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <GlassTabs
+        aria-label="Upload as"
+        value={mode}
+        onValueChange={(value) => (value === "new" || ads.length) && setMode(value)}
+        options={[
+          { value: "new", label: "New ad" },
+          { value: "version", label: "New version" },
+        ]}
+        className="self-start"
+      />
 
       {mode === "new" ? (
         <>
@@ -256,23 +256,16 @@ export function UploadForm({ collections, ads, maxMb, presetAdId, onDone }: Prop
             <Input id="upload-title" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="upload-collection" className="font-medium">
-              Collection
-            </label>
-            <Select value={collection} onValueChange={setCollection}>
-              <SelectTrigger id="upload-collection" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NO_COLLECTION}>No collection</SelectItem>
-                {collections.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {c.name}
-                  </SelectItem>
-                ))}
-                <SelectItem value={NEW_COLLECTION}>New collection</SelectItem>
-              </SelectContent>
-            </Select>
+            <Select
+              label="Collection"
+              value={collection}
+              onValueChange={setCollection}
+              options={[
+                { value: NO_COLLECTION, label: "No collection" },
+                ...collections.map((c) => ({ value: c.id, label: c.name })),
+                { value: NEW_COLLECTION, label: "New collection" },
+              ]}
+            />
             {collection === NEW_COLLECTION && (
               <Input
                 aria-label="New collection name"
@@ -285,40 +278,23 @@ export function UploadForm({ collections, ads, maxMb, presetAdId, onDone }: Prop
             )}
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="upload-status" className="font-medium">
-              Status
-            </label>
-            <Select value={status} onValueChange={(value) => isStatus(value) && setStatus(value)}>
-              <SelectTrigger id="upload-status" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {STATUSES.map((s) => (
-                  <SelectItem key={s.value} value={s.value}>
-                    {s.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Select
+              label="Status"
+              value={status}
+              onValueChange={(value) => isStatus(value) && setStatus(value)}
+              options={STATUSES.map((s) => ({ value: s.value, label: s.label }))}
+            />
           </div>
         </>
       ) : (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="upload-ad" className="font-medium">
-            Ad
-          </label>
-          <Select value={adId} onValueChange={setAdId}>
-            <SelectTrigger id="upload-ad" className="w-full">
-              <SelectValue placeholder="Choose an ad" />
-            </SelectTrigger>
-            <SelectContent>
-              {ads.map((ad) => (
-                <SelectItem key={ad.id} value={ad.id}>
-                  {ad.title}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Select
+            label="Ad"
+            value={adId}
+            onValueChange={setAdId}
+            placeholder="Choose an ad"
+            options={ads.map((ad) => ({ value: ad.id, label: ad.title }))}
+          />
         </div>
       )}
 

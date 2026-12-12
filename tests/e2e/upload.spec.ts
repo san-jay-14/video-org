@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { hydrated } from "./helpers/hydrated";
 import { r2Exists } from "./helpers/r2";
 import { PREFIX, cleanupAll, seedAd, seedCollection } from "./helpers/seed";
 import { e2eUser, serviceClient } from "./helpers/supabase";
@@ -14,7 +15,9 @@ const card = (page: Page, title: string) => page.getByRole("link", { name: new R
 
 async function openUpload(page: Page) {
   await page.goto("/");
-  await page.getByRole("banner").getByRole("button", { name: "Upload" }).click();
+  const button = page.getByRole("banner").getByRole("button", { name: "Upload" });
+  await hydrated(button);
+  await button.click();
   await expect(dialog(page)).toBeVisible();
 }
 
@@ -64,7 +67,7 @@ test("AC-09 a new version is v2 of the same ad and opens on it", async ({ page }
   await expect(page).toHaveURL(/\?v=1$/);
 
   await openUpload(page);
-  await dialog(page).getByRole("tab", { name: "New version" }).click();
+  await dialog(page).getByRole("radio", { name: "New version" }).click();
   await dialog(page).locator("input[type=file]").setInputFiles(FIXTURE);
   await dialog(page).getByRole("combobox", { name: "Ad", exact: true }).click();
   await page.getByRole("option", { name: `${PREFIX} Versioned` }).click();

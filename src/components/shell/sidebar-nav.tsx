@@ -4,7 +4,7 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Folder, Library, MoreHorizontal, Plus } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { ConfirmDialog } from "@/components/library/confirm-dialog";
 import { NameDialog } from "@/components/library/name-dialog";
 import { Button } from "@/components/ui/button";
@@ -21,8 +21,8 @@ import { cn } from "@/lib/utils";
 
 const linkClass = (active: boolean) =>
   cn(
-    "flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 transition-colors",
-    active ? "bg-brand-subtle font-medium text-brand" : "text-foreground hover:bg-border/60",
+    "flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2.5 py-2 transition-colors",
+    active ? "bg-brand-subtle font-medium text-brand" : "text-foreground hover:bg-foreground/6",
   );
 
 export function SidebarNav({
@@ -148,7 +148,7 @@ export function SidebarNav({
         <button
           type="button"
           onClick={() => setCreating(true)}
-          className="flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-muted-foreground transition-colors hover:bg-border/60 hover:text-foreground"
+          className="flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-muted-foreground transition-colors hover:bg-foreground/6 hover:text-foreground"
         >
           <Plus className="size-4" />
           New collection

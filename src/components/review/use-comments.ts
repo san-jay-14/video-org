@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { commentsReducer, type Comment } from "@/lib/comments-reducer";
 import type { Database } from "@/lib/db-types";
 import { signFrameUrls } from "@/lib/frame-urls";

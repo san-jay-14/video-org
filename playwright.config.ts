@@ -18,6 +18,9 @@ export default defineConfig({
     trace: "retain-on-failure",
     ...devices["Desktop Chrome"],
     viewport: { width: 1440, height: 900 },
+    // Headless Chromium draws WebGL in software, where the glass engine's endless spring animation saturates the main thread.
+    // Reduced motion is a supported mode of the kit: the glass is still drawn, but nothing keeps animating at rest.
+    reducedMotion: "reduce",
   },
   projects: [
     { name: "setup", testDir: "tests/e2e", testMatch: /auth\.setup\.ts/, teardown: "cleanup" },

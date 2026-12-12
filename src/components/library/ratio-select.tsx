@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select } from "@/components/ui/select";
 import { FRAME_RATIOS, RATIO_COOKIE, isRatio, type FrameRatio } from "@/lib/frame-ratio";
 
 const YEAR = 60 * 60 * 24 * 365;
@@ -17,17 +17,13 @@ export function RatioSelect({ value }: { value: FrameRatio }) {
   }
 
   return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label="Thumbnail shape" className="w-44">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent align="end">
-        {FRAME_RATIOS.map((r) => (
-          <SelectItem key={r.value} value={r.value}>
-            {r.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <Select
+      label="Thumbnail shape"
+      hideLabel
+      value={value}
+      onValueChange={onChange}
+      options={FRAME_RATIOS.map((r) => ({ value: r.value, label: r.label }))}
+      className="w-48!"
+    />
   );
 }

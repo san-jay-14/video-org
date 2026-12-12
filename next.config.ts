@@ -7,6 +7,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // The dev-only badge would sit over the account menu in the sidebar corner.
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.css": {

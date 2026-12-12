@@ -252,8 +252,11 @@ test("AC-18 notes, resolves and deletes reach another session within 2 s", async
   await page.getByRole("option", { name: "All" }).click();
   await row(page, "Seen by both").getByRole("button", { name: "Note options" }).click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
+  // The clock starts at the confirming click: opening the dialog is not what the 2 s is about.
+  const confirm = page.getByRole("button", { name: "Delete", exact: true });
+  await expect(confirm).toBeVisible();
   sent = Date.now();
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await confirm.click();
   await within("delete", sent, () => expect(row(other, "Seen by both")).toHaveCount(0, { timeout: 5000 }));
 
   test.info().annotations.push({ type: "timings", description: timings.join(", ") });

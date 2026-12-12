@@ -89,7 +89,7 @@ for (const size of SIZES) {
       await page.getByRole("button", { name: "Export" }).click();
       await page.getByRole("textbox", { name: "Export preview" }).waitFor();
       await shoot(page, size.name, "export-claude");
-      await page.getByRole("tab", { name: "Plain text" }).click();
+      await page.getByRole("radio", { name: "Plain text" }).click();
       await page.getByRole("checkbox", { name: "Include resolved" }).click();
       await shoot(page, size.name, "export-plain");
     });

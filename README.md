@@ -7,7 +7,7 @@ A private video review platform for a small team that makes AI-generated video a
 - Notes appear instantly (optimistic) and retry if the network drops.
 - Export a version's notes as a prompt for Claude or as plain text.
 
-Stack: Next.js 16 (App Router), Supabase (Postgres, Auth, Realtime, Storage), Cloudflare R2 for video files, Tailwind 4 and shadcn/ui.
+Stack: Next.js 16 (App Router), Supabase (Postgres, Auth, Realtime, Storage), Cloudflare R2 for video files, Tailwind 4 and shadcn/ui, with controls from the Liquid Glass UI kit (`src/components/liquid-glass/`, vendored and not edited; it needs `@ui-sdk/core` and `@ui-sdk/react`). Glass is off on the review page, which uses plain controls.
 
 ## Run it locally
 

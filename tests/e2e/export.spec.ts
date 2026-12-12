@@ -40,7 +40,7 @@ test("AC-20 export dialog: formats, resolved filter, copy and download", async (
   await dialog.getByRole("checkbox", { name: "Include resolved" }).click();
   await expect(preview).toHaveValue(/\[0:02\] .*: Already fixed\n\[0:07\]/);
 
-  await dialog.getByRole("tab", { name: "Plain text" }).click();
+  await dialog.getByRole("radio", { name: "Plain text" }).click();
   await expect(preview).toHaveValue(/^__e2e__ Export \(v1\)\nStatus: In progress\nNotes: 2 \(1 open\)\nExported \d{4}-\d\d-\d\d \d\d:\d\d\n\n\[0:02\]/);
 
   await dialog.getByRole("button", { name: "Copy" }).click();

@@ -1,25 +1,27 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { UploadButton } from "@/components/upload/upload-provider";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select } from "@/components/ui/select";
 import { captureFrame } from "@/lib/capture-frame";
 import { selectThreads, type Comment } from "@/lib/comments-reducer";
 import { updateAd } from "@/lib/update-ad";
 import { STATUSES, isStatus, type AdStatus } from "@/lib/status";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import type { CommentActions } from "./comment-item";
-import { ExportDialog } from "./export-dialog";
 import { CommentsPanel, type Filter } from "./comments-panel";
 import type { Attachment } from "./composer";
 import { PeopleProvider, type People } from "./people";
 import { Player, type Marker, type PlayerHandle } from "./player";
 import { useComments } from "./use-comments";
+
+const ExportDialog = dynamic(() => import("./export-dialog").then((m) => m.ExportDialog));
+const FrameLightbox = dynamic(() => import("./frame-lightbox").then((m) => m.FrameLightbox));
 
 type Props = {
   ad: { id: string; title: string; status: AdStatus; collection: { id: string; name: string } | null };
@@ -50,6 +52,8 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
   const attachmentRef = useRef<Attachment | null>(null);
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  // The dialogs are glass; their code loads the first time one is wanted, not with the page.
+  const [dialogsLoaded, setDialogsLoaded] = useState(false);
   const [status, setStatus] = useState(ad.status);
 
   async function changeStatus(next: AdStatus) {
@@ -147,7 +151,10 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
   const actions = useMemo<CommentActions>(
     () => ({
       seek: (seconds) => player.current?.seek(seconds),
-      openFrame: setLightbox,
+      openFrame: (url) => {
+        setDialogsLoaded(true);
+        setLightbox(url);
+      },
       reply: (parentId, body) => add({ body, parentId, timestampSec: null, frame: null, previewUrl: null }),
       update,
       remove,
@@ -203,8 +210,8 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
 
   return (
     <PeopleProvider value={people}>
-      <div className="flex flex-col lg:h-[calc(100vh-3.5rem)]">
-        <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2 lg:flex-nowrap lg:px-6">
+      <div className="flex flex-col lg:h-screen">
+        <div className="flex min-h-16 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b bg-background/40 px-4 py-2 lg:flex-nowrap lg:px-6">
           <Link
             href={ad.collection ? `/collections/${ad.collection.id}` : "/"}
             aria-label="Back to library"
@@ -216,32 +223,27 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
             {ad.collection && <span className="text-muted-foreground">{ad.collection.name} / </span>}
             {ad.title}
           </h1>
-          <Select value={String(version.number)} onValueChange={(v) => router.push(`/ads/${ad.id}?v=${v}`)}>
-            <SelectTrigger size="sm" aria-label="Version" className="w-20">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {versions.map((v) => (
-                <SelectItem key={v.id} value={String(v.number)}>
-                  v{v.number}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={status} onValueChange={(value) => isStatus(value) && changeStatus(value)}>
-            <SelectTrigger size="sm" aria-label="Status" className="w-32">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {STATUSES.map((s) => (
-                <SelectItem key={s.value} value={s.value}>
-                  {s.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Select
+            label="Version"
+            hideLabel
+            value={String(version.number)}
+            onValueChange={(v) => router.push(`/ads/${ad.id}?v=${v}`)}
+            options={versions.map((v) => ({ value: String(v.number), label: `v${v.number}` }))}
+            className="w-24!"
+          />
+          <Select
+            label="Status"
+            hideLabel
+            value={status}
+            onValueChange={(value) => isStatus(value) && changeStatus(value)}
+            options={STATUSES.map((s) => ({ value: s.value, label: s.label }))}
+            className="w-44!"
+          />
           <div className="ml-auto flex items-center gap-2">
-            <Button variant="outline" onClick={() => setExporting(true)}>
+            <Button variant="outline" onClick={() => {
+                setDialogsLoaded(true);
+                setExporting(true);
+              }}>
               Export
             </Button>
             <UploadButton adId={ad.id} label="New version" variant="outline" />
@@ -275,23 +277,12 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
           />
         </div>
 
-        <ExportDialog
-          open={exporting}
-          onOpenChange={setExporting}
-          details={exportDetails}
-          comments={comments}
-        />
-
-        <Dialog open={lightbox !== null} onOpenChange={(open) => !open && setLightbox(null)}>
-          <DialogContent className="max-w-[min(90vw,1280px)] gap-0 p-2 sm:max-w-[min(90vw,1280px)]">
-            <DialogTitle className="sr-only">Frame</DialogTitle>
-            <DialogDescription className="sr-only">The video frame this note was written on.</DialogDescription>
-            {lightbox && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={lightbox} alt="Frame at the time of the note" className="max-h-[80vh] w-full rounded-sm object-contain" />
-            )}
-          </DialogContent>
-        </Dialog>
+        {dialogsLoaded && (
+          <>
+            <ExportDialog open={exporting} onOpenChange={setExporting} details={exportDetails} comments={comments} />
+            <FrameLightbox url={lightbox} onClose={() => setLightbox(null)} />
+          </>
+        )}
       </div>
     </PeopleProvider>
   );

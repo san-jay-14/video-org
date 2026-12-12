@@ -1,10 +1,17 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
+import { hydrated } from "./helpers/hydrated";
 import { PREFIX, cleanupRows, seedAd, seedCollection } from "./helpers/seed";
 import { serviceClient } from "./helpers/supabase";
 
 const service = serviceClient();
 const sidebar = (page: Page) => page.getByRole("navigation", { name: "Library" });
 const card = (page: Page, title: string) => page.getByRole("link", { name: new RegExp(title) });
+
+async function openActions(scope: Page | Locator, title: string) {
+  const trigger = scope.getByRole("button", { name: `Actions for ${title}` });
+  await hydrated(trigger);
+  await trigger.click();
+}
 
 test.beforeEach(cleanupRows);
 test.afterAll(cleanupRows);
@@ -21,13 +28,13 @@ test("AC-04 create, rename and delete a collection; its ads survive", async ({ p
   expect(created).toHaveLength(1);
   const adId = await seedAd({ title: `${PREFIX} Survivor`, collectionId: created![0].id });
 
-  await sidebar(page).getByRole("button", { name: `Actions for ${PREFIX} Spring` }).click();
+  await openActions(sidebar(page), `${PREFIX} Spring`);
   await page.getByRole("menuitem", { name: "Rename" }).click();
   await page.getByRole("textbox", { name: "Name" }).fill(`${PREFIX} Autumn`);
   await page.getByRole("button", { name: "Rename" }).click();
   await expect(sidebar(page).getByRole("link", { name: new RegExp(`${PREFIX} Autumn`) })).toBeVisible();
 
-  await sidebar(page).getByRole("button", { name: `Actions for ${PREFIX} Autumn` }).click();
+  await openActions(sidebar(page), `${PREFIX} Autumn`);
   await page.getByRole("menuitem", { name: "Delete" }).click();
   await expect(page.getByRole("alertdialog")).toContainText("The ads in this collection are kept");
   await page.getByRole("button", { name: "Delete collection" }).click();
@@ -63,16 +70,17 @@ test("AC-05 grid shows the right ads per tab, search and collection", async ({ p
   await expect(card(page, `${PREFIX} Done one`)).toBeVisible();
   await expect(card(page, `${PREFIX} Pending`)).toHaveCount(0);
 
-  await page.getByRole("tab", { name: "Ideas" }).click();
+  await hydrated(page.getByRole("radio", { name: "Ideas" }));
+  await page.getByRole("radio", { name: "Ideas" }).click();
   await expect(page).toHaveURL(/status=idea/);
   await expect(card(page, `${PREFIX} Idea one`)).toBeVisible();
   await expect(card(page, `${PREFIX} Working one`)).toHaveCount(0);
 
-  await page.getByRole("tab", { name: "Approved" }).click();
+  await page.getByRole("radio", { name: "Approved" }).click();
   await expect(card(page, `${PREFIX} Done one`)).toBeVisible();
   await expect(card(page, `${PREFIX} Idea one`)).toHaveCount(0);
 
-  await page.getByRole("tab", { name: "All" }).click();
+  await page.getByRole("radio", { name: "All" }).click();
   await expect(page).not.toHaveURL(/status=/);
   await page.getByRole("searchbox", { name: "Search ads" }).fill(`${PREFIX} Working`);
   await expect(page).toHaveURL(/q=__e2e__\+Working|q=__e2e__%20Working/);
@@ -92,18 +100,18 @@ test("AC-06 rename, status change and move persist after reload", async ({ page 
   await seedAd({ title: `${PREFIX} Mutable`, status: "idea" });
   await page.goto(`/?q=${PREFIX}`);
 
-  await page.getByRole("button", { name: `Actions for ${PREFIX} Mutable` }).click();
+  await openActions(page, `${PREFIX} Mutable`);
   await page.getByRole("menuitem", { name: "Rename" }).click();
   await page.getByRole("textbox", { name: "Title" }).fill(`${PREFIX} Renamed`);
   await page.getByRole("button", { name: "Rename" }).click();
   await expect(card(page, `${PREFIX} Renamed`)).toBeVisible();
 
-  await page.getByRole("button", { name: `Actions for ${PREFIX} Renamed` }).click();
+  await openActions(page, `${PREFIX} Renamed`);
   await page.getByRole("menuitem", { name: "Change status" }).click();
   await page.getByRole("menuitemradio", { name: "Approved" }).click();
   await expect(card(page, `${PREFIX} Renamed`)).toContainText("Approved");
 
-  await page.getByRole("button", { name: `Actions for ${PREFIX} Renamed` }).click();
+  await openActions(page, `${PREFIX} Renamed`);
   await page.getByRole("menuitem", { name: "Move to collection" }).click();
   await page.getByRole("menuitemradio", { name: `${PREFIX} Target` }).click();
   await expect(card(page, `${PREFIX} Renamed`)).toContainText(`${PREFIX} Target`);
@@ -119,7 +127,7 @@ test("AC-06 rename, status change and move persist after reload", async ({ page 
 test("deleting an ad removes it from the library", async ({ page }) => {
   await seedAd({ title: `${PREFIX} Doomed` });
   await page.goto(`/?q=${PREFIX}`);
-  await page.getByRole("button", { name: `Actions for ${PREFIX} Doomed` }).click();
+  await openActions(page, `${PREFIX} Doomed`);
   await page.getByRole("menuitem", { name: "Delete" }).click();
   const [response] = await Promise.all([
     page.waitForResponse((r) => r.request().method() === "DELETE" && r.url().includes("/api/ads/")),
@@ -150,7 +158,7 @@ test("moving an ad to a collection and back to none works, and survives one expi
     return route.continue();
   });
 
-  await page.getByRole("button", { name: `Actions for ${PREFIX} Mover` }).click();
+  await openActions(page, `${PREFIX} Mover`);
   await page.getByRole("menuitem", { name: "Move to collection" }).click();
   await page.getByRole("menuitemradio", { name: `${PREFIX} Box` }).click();
   await expect(card(page, `${PREFIX} Mover`)).toContainText(`${PREFIX} Box`);
@@ -158,7 +166,7 @@ test("moving an ad to a collection and back to none works, and survives one expi
   const stored = () => service.from("ads").select("collection_id").eq("title", `${PREFIX} Mover`).single();
   expect((await stored()).data!.collection_id).toBe(collectionId);
 
-  await page.getByRole("button", { name: `Actions for ${PREFIX} Mover` }).click();
+  await openActions(page, `${PREFIX} Mover`);
   await page.getByRole("menuitem", { name: "Move to collection" }).click();
   await page.getByRole("menuitemradio", { name: "No collection" }).click();
   await expect(card(page, `${PREFIX} Mover`)).toContainText("No collection");
@@ -201,6 +209,7 @@ test("the thumbnail shape can be chosen, applies to every card and is remembered
   expect(await ratioOf(`${PREFIX} Shape A`)).toBeCloseTo(16 / 9, 1);
 
   const select = page.getByRole("combobox", { name: "Thumbnail shape" });
+  await hydrated(select);
   await expect(select).toContainText("16:9");
   await select.click();
   await page.getByRole("option", { name: /9:16/ }).click();

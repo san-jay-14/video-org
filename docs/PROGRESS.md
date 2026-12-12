@@ -20,6 +20,7 @@
 - Phase 8: skipped (owner: do not deploy yet).
 - Phase 9: done. README, MANUAL_CHECKS, FINAL_REPORT. `npm run verify` green from a fresh clone with `npm ci` (44 unit, 65 e2e). Last green verify 2026-12-11. Pushed to origin/main at the owner's request after Phase 9.
 - Follow-up (owner request, 2026-12-11): @mentions, general notes, duplicate-upload check, light and dark themes, stacked version cards, thumbnail shape option, sturdier ad updates. Migration 0002 applied. Committed locally, not pushed.
+- Follow-up (owner request, 2026-12-12): always-open note box with a Remove button on the attached frame, profile row at the bottom of the sidebar, no search on the review page, and a Liquid Glass restyle for light and dark. Glass is used on the library, upload and sign-in pages; the review page keeps plain controls and dialogs so playback stays smooth. verify green apart from the perf note under Blockers. Committed locally, not pushed.
 
 ## Blockers
 - Perf budget "open with 300 comments < 1.5 s" fails intermittently on 2026-12-11. Cause: network latency to Supabase, not the follow-up code. Same test, 5 runs each: previous commit 5ff5aee 1.35 to 1.98 s (median 1.68), current 1.76 to 2.25 s (median 1.92); earlier the same day 1.1 to 1.4 s. Raw Supabase round trips that day ranged 63 to 472 ms. The page makes two serial network phases (the query batch, then frame signing). Budget not widened. Re-check on a quiet network; if it still fails, move frame signing into the first batch.

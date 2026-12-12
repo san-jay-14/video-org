@@ -40,25 +40,28 @@
   --color-status-approved: var(--status-approved-fg);
   --color-status-approved-bg: var(--status-approved-bg);
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 8px;
-  --radius-2xl: 8px;
-  --radius-3xl: 8px;
-  --radius-4xl: 8px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 22px;
+  --radius-3xl: 28px;
+  --radius-4xl: 32px;
 
   --shadow-popover: 0 8px 24px var(--shadow-color);
 }
 
 :root {
   color-scheme: light;
-  --shadow-color: rgba(20, 24, 31, 0.12);
-  --bg-subtle: #f7f8fa;
-  --border-strong: #d0d5db;
-  --brand: #1769e0;
-  --brand-hover: #1259c2;
-  --brand-subtle: #eaf2fd;
+  --shadow-color: rgba(30, 41, 80, 0.14);
+  --bg-subtle: rgba(255, 255, 255, 0.55);
+  --border-strong: rgba(20, 30, 60, 0.18);
+  --brand: #2f64f0;
+  --brand-hover: #234fd0;
+  --brand-subtle: rgba(47, 100, 240, 0.1);
+  --ambient-a: rgba(79, 124, 255, 0.22);
+  --ambient-b: rgba(168, 120, 255, 0.16);
+  --ambient-c: rgba(64, 200, 220, 0.12);
   --status-idea-fg: #5b6573;
   --status-idea-bg: #eef0f3;
   --status-progress-fg: #8a5a00;
@@ -67,9 +70,9 @@
   --status-approved-bg: #e3f4ea;
 
   /* shadcn semantic tokens mapped onto the design tokens */
-  --background: #ffffff;
-  --foreground: #14181f;
-  --card: #ffffff;
+  --background: #f4f6fb;
+  --foreground: #12161f;
+  --card: rgba(255, 255, 255, 0.72);
   --card-foreground: #14181f;
   --popover: #ffffff;
   --popover-foreground: #14181f;
@@ -82,20 +85,23 @@
   --accent: var(--bg-subtle);
   --accent-foreground: #14181f;
   --destructive: #c62828;
-  --border: #e5e8ec;
+  --border: rgba(20, 30, 60, 0.09);
   --input: var(--border-strong);
   --ring: var(--brand);
-  --radius: 8px;
+  --radius: 14px;
 }
 
 .dark {
   color-scheme: dark;
-  --shadow-color: rgba(0, 0, 0, 0.5);
-  --bg-subtle: #171c23;
-  --border-strong: #3a434f;
-  --brand: #5b9bf5;
-  --brand-hover: #7db1f8;
-  --brand-subtle: #172640;
+  --shadow-color: rgba(0, 0, 0, 0.55);
+  --bg-subtle: rgba(255, 255, 255, 0.05);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --brand: #7aa2ff;
+  --brand-hover: #98b6ff;
+  --brand-subtle: rgba(122, 162, 255, 0.16);
+  --ambient-a: rgba(79, 124, 255, 0.26);
+  --ambient-b: rgba(150, 90, 255, 0.2);
+  --ambient-c: rgba(30, 170, 200, 0.12);
   --status-idea-fg: #a6b0bd;
   --status-idea-bg: #232a33;
   --status-progress-fg: #f0b84a;
@@ -103,18 +109,18 @@
   --status-approved-fg: #62d38c;
   --status-approved-bg: #11301f;
 
-  --background: #0f1318;
-  --foreground: #e8ebef;
-  --card: #0f1318;
-  --card-foreground: #e8ebef;
-  --popover: #181d25;
+  --background: #0a0d14;
+  --foreground: #eceff5;
+  --card: rgba(255, 255, 255, 0.06);
+  --card-foreground: #eceff5;
+  --popover: #151a24;
   --popover-foreground: #e8ebef;
   --primary-foreground: #0b0d10;
   --secondary-foreground: #e8ebef;
   --muted-foreground: #9aa4b2;
   --accent-foreground: #e8ebef;
   --destructive: #f0605d;
-  --border: #252c36;
+  --border: rgba(255, 255, 255, 0.1);
 }
 
 @layer base {
@@ -127,6 +133,12 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Soft colour in the corners: the glass controls bend it, and it keeps flat panels from looking dead. */
+    background-image:
+      radial-gradient(60rem 40rem at 0% -10%, var(--ambient-a), transparent 70%),
+      radial-gradient(50rem 40rem at 105% 10%, var(--ambient-b), transparent 70%),
+      radial-gradient(50rem 36rem at 40% 115%, var(--ambient-c), transparent 70%);
+    background-attachment: fixed;
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {

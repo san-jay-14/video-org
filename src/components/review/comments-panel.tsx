@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select } from "@/components/ui/select";
 import type { Thread } from "@/lib/comments-reducer";
 import { CommentItem, type CommentActions } from "./comment-item";
 import { Composer, type Attachment } from "./composer";
@@ -37,17 +37,19 @@ export function CommentsPanel({
 
   return (
     <aside aria-label="Comments" className="flex min-h-0 flex-col border-t lg:border-t-0 lg:border-l">
-      <div className="flex h-12 shrink-0 items-center justify-between border-b px-4">
+      <div className="flex h-16 shrink-0 items-center justify-between border-b px-4">
         <h2 className="text-sm font-semibold">Comments</h2>
-        <Select value={filter} onValueChange={(value) => onFilterChange(value as Filter)}>
-          <SelectTrigger size="sm" aria-label="Filter comments" className="w-24">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="open">Open</SelectItem>
-            <SelectItem value="all">All</SelectItem>
-          </SelectContent>
-        </Select>
+        <Select
+          label="Filter comments"
+          hideLabel
+          value={filter}
+          onValueChange={(value) => onFilterChange(value as Filter)}
+          options={[
+            { value: "open", label: "Open" },
+            { value: "all", label: "All" },
+          ]}
+          className="w-28!"
+        />
       </div>
 
       <div className="min-h-48 flex-1 overflow-y-auto">

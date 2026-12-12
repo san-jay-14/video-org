@@ -80,7 +80,7 @@ for (const size of SIZES) {
       await page.getByRole("heading", { name: `${PREFIX} Spring launch` }).waitFor();
       await shoot(page, size.name, "collection");
       await page.goto(`/?q=${PREFIX}&status=idea`);
-      await page.getByRole("tab", { name: "Ideas", selected: true }).waitFor();
+      await page.getByRole("radio", { name: "Ideas", checked: true }).waitFor();
       await shoot(page, size.name, "tab-ideas");
       await page.goto(`/?q=nothing-matches-this`);
       await page.getByText("No ads match your filters.").waitFor();

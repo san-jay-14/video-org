@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { GlassTabs } from "@/components/liquid-glass";
 import { STATUSES } from "@/lib/status";
 
 export function LibraryTabs() {
@@ -17,18 +17,11 @@ export function LibraryTabs() {
   }
 
   return (
-    <Tabs value={params.get("status") ?? "all"} onValueChange={onChange}>
-      <TabsList variant="line" aria-label="Filter by status">
-        {/* There are no tab panels, so the default aria-controls would point at nothing. */}
-        <TabsTrigger value="all" aria-controls={undefined}>
-          All
-        </TabsTrigger>
-        {STATUSES.map((s) => (
-          <TabsTrigger key={s.value} value={s.value} aria-controls={undefined}>
-            {s.tab}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-    </Tabs>
+    <GlassTabs
+      aria-label="Filter by status"
+      value={params.get("status") ?? "all"}
+      onValueChange={onChange}
+      options={[{ value: "all", label: "All" }, ...STATUSES.map((s) => ({ value: s.value, label: s.tab }))]}
+    />
   );
 }

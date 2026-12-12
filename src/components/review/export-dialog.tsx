@@ -5,7 +5,7 @@ import { Check, Copy, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Segmented } from "@/components/ui/segmented";
 import type { Comment } from "@/lib/comments-reducer";
 import { exportClaudePrompt, exportPlainText, exportThreads, type ExportInput } from "@/lib/export";
 
@@ -19,7 +19,7 @@ type Props = {
 export function ExportDialog({ open, onOpenChange, details, comments }: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[640px]">
+      <DialogContent className="w-[min(40rem,calc(100%-2rem))]!">
         <DialogHeader>
           <DialogTitle>Export notes</DialogTitle>
           <DialogDescription className="sr-only">Copy or download the notes for this version.</DialogDescription>
@@ -60,16 +60,16 @@ function ExportBody({ details, comments }: Pick<Props, "details" | "comments">) 
 
   return (
     <div className="flex flex-col gap-4">
-      <Tabs value={format} onValueChange={(value) => setFormat(value as "claude" | "plain")}>
-        <TabsList className="w-full">
-          <TabsTrigger value="claude" aria-controls={undefined}>
-            Claude prompt
-          </TabsTrigger>
-          <TabsTrigger value="plain" aria-controls={undefined}>
-            Plain text
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <Segmented
+        aria-label="Export format"
+        value={format}
+        onValueChange={setFormat}
+        options={[
+          { value: "claude", label: "Claude prompt" },
+          { value: "plain", label: "Plain text" },
+        ]}
+        className="self-start"
+      />
 
       {hasNotes ? (
         <textarea

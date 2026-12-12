@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -13,10 +14,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTheme, type Theme } from "@/components/theme";
+import { useGlass } from "@/components/glass-context";
 import { initials } from "@/lib/initials";
 import { getBrowserClient } from "@/lib/supabase/browser";
 
-export function UserMenu({ name, email }: { name: string; email: string }) {
+// Loaded on demand: pages with glass off never download the glass engine.
+const GlassUserMenu = dynamic(() => import("./glass-user-menu").then((m) => m.GlassUserMenu));
+
+function PlainUserMenu({ name, email }: { name: string; email: string }) {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
 
@@ -57,4 +62,8 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
       </DropdownMenuContent>
     </DropdownMenu>
   );
+}
+
+export function UserMenu(props: { name: string; email: string }) {
+  return useGlass() ? <GlassUserMenu {...props} /> : <PlainUserMenu {...props} />;
 }

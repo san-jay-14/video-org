@@ -37,7 +37,7 @@ for (const size of SIZES) {
     await page.getByRole("option", { name: "New collection" }).click();
     await shoot(page, size.name, "upload-new-collection");
 
-    await dialog.getByRole("tab", { name: "New version" }).click();
+    await dialog.getByRole("radio", { name: "New version" }).click();
     await shoot(page, size.name, "upload-new-version");
 
     const big = path.join(os.tmpdir(), `${PREFIX}-shot-big.mp4`);

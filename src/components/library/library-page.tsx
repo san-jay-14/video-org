@@ -32,7 +32,7 @@ export async function LibraryPage({ collection, searchParams }: Props) {
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           {collection && <p className="text-muted-foreground">Collections</p>}
-          <h1 className="truncate text-2xl font-semibold">{collection ? collection.name : "All ads"}</h1>
+          <h1 className="truncate text-3xl font-semibold tracking-tight">{collection ? collection.name : "All ads"}</h1>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <LibraryTabs />

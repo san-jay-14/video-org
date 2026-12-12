@@ -1,10 +1,15 @@
 import { test, expect } from "@playwright/test";
+import { hydrated } from "./helpers/hydrated";
 
 const html = (page: import("@playwright/test").Page) => page.locator("html");
 
 async function chooseTheme(page: import("@playwright/test").Page, name: "Light" | "Dark" | "System") {
-  await page.getByRole("button", { name: "Account menu" }).click();
+  const trigger = page.getByRole("button", { name: "Account menu" });
+  await hydrated(trigger);
+  await trigger.click();
   await page.getByRole("menuitemradio", { name }).click();
+  // The next click on the trigger would close a menu that is still closing.
+  await expect(page.getByRole("menu")).toBeHidden();
 }
 
 test("the theme can be switched from the account menu and is remembered", async ({ page }) => {
@@ -15,8 +20,10 @@ test("the theme can be switched from the account menu and is remembered", async 
 
   await chooseTheme(page, "Dark");
   await expect(html(page)).toHaveClass(/dark/);
-  const darkBackground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(darkBackground).not.toBe(lightBackground);
+  // Colours change through a transition, so the new value is not there in the same frame.
+  await expect
+    .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
+    .not.toBe(lightBackground);
 
   // Applied before first paint on a fresh load, and kept across pages.
   await page.reload();

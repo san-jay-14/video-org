@@ -1,8 +1,8 @@
 "use client";
 
 import { memo, useState } from "react";
+import dynamic from "next/dynamic";
 import { MoreHorizontal } from "lucide-react";
-import { ConfirmDialog } from "@/components/library/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { Comment } from "@/lib/comments-reducer";
@@ -12,6 +12,9 @@ import { formatTimecode } from "@/lib/timecode";
 import { cn } from "@/lib/utils";
 import { CommentText } from "./comment-text";
 import { MentionTextarea } from "./mention-textarea";
+
+// Glass code loads only when someone asks to delete a note.
+const ConfirmDialog = dynamic(() => import("@/components/library/confirm-dialog").then((m) => m.ConfirmDialog));
 
 export type CommentActions = {
   seek: (seconds: number) => void;
@@ -170,14 +173,16 @@ function CommentBody({
         )}
       </div>
 
-      <ConfirmDialog
-        open={confirmDelete}
-        onOpenChange={setConfirmDelete}
-        title="Delete this note?"
-        description={top ? "Its replies are deleted too. This can't be undone." : "This can't be undone."}
-        confirmLabel="Delete"
-        onConfirm={() => actions.remove(comment.id)}
-      />
+      {confirmDelete && (
+        <ConfirmDialog
+          open={confirmDelete}
+          onOpenChange={setConfirmDelete}
+          title="Delete this note?"
+          description={top ? "Its replies are deleted too. This can't be undone." : "This can't be undone."}
+          confirmLabel="Delete"
+          onConfirm={() => actions.remove(comment.id)}
+        />
+      )}
     </div>
   );
 }
