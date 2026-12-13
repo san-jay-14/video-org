@@ -52,7 +52,7 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
   const attachmentRef = useRef<Attachment | null>(null);
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
-  // The dialogs are glass; their code loads the first time one is wanted, not with the page.
+  // The dialogs load the first time one is wanted, not with the page.
   const [dialogsLoaded, setDialogsLoaded] = useState(false);
   const [status, setStatus] = useState(ad.status);
 
@@ -225,7 +225,6 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
           </h1>
           <Select
             label="Version"
-            hideLabel
             value={String(version.number)}
             onValueChange={(v) => router.push(`/ads/${ad.id}?v=${v}`)}
             options={versions.map((v) => ({ value: String(v.number), label: `v${v.number}` }))}
@@ -233,7 +232,6 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
           />
           <Select
             label="Status"
-            hideLabel
             value={status}
             onValueChange={(value) => isStatus(value) && changeStatus(value)}
             options={STATUSES.map((s) => ({ value: s.value, label: s.label }))}

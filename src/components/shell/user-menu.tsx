@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -14,14 +13,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTheme, type Theme } from "@/components/theme";
-import { useGlass } from "@/components/glass-context";
 import { initials } from "@/lib/initials";
 import { getBrowserClient } from "@/lib/supabase/browser";
 
-// Loaded on demand: pages with glass off never download the glass engine.
-const GlassUserMenu = dynamic(() => import("./glass-user-menu").then((m) => m.GlassUserMenu));
-
-function PlainUserMenu({ name, email }: { name: string; email: string }) {
+export function UserMenu({ name, email }: { name: string; email: string }) {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
 
@@ -33,7 +28,7 @@ function PlainUserMenu({ name, email }: { name: string; email: string }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors hover:bg-border/60 data-[state=open]:bg-border/60">
+      <DropdownMenuTrigger className="glass-surface flex w-full items-center gap-3 rounded-full p-2 pr-4 text-left transition-colors hover:bg-(--glass-fill-hover) data-[state=open]:bg-(--glass-fill-hover)">
         <span className="sr-only">Account menu</span>
         <Avatar aria-hidden>
           <AvatarFallback className="bg-brand-subtle text-xs font-medium text-brand-ink">
@@ -62,8 +57,4 @@ function PlainUserMenu({ name, email }: { name: string; email: string }) {
       </DropdownMenuContent>
     </DropdownMenu>
   );
-}
-
-export function UserMenu(props: { name: string; email: string }) {
-  return useGlass() ? <GlassUserMenu {...props} /> : <PlainUserMenu {...props} />;
 }

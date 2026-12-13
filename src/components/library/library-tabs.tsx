@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { GlassTabs } from "@/components/liquid-glass";
+import { Segmented } from "@/components/ui/segmented";
 import { STATUSES } from "@/lib/status";
 
 export function LibraryTabs() {
@@ -17,7 +17,7 @@ export function LibraryTabs() {
   }
 
   return (
-    <GlassTabs
+    <Segmented
       aria-label="Filter by status"
       value={params.get("status") ?? "all"}
       onValueChange={onChange}

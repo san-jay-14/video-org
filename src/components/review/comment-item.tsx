@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { CommentText } from "./comment-text";
 import { MentionTextarea } from "./mention-textarea";
 
-// Glass code loads only when someone asks to delete a note.
+// Loaded when someone asks to delete a note.
 const ConfirmDialog = dynamic(() => import("@/components/library/confirm-dialog").then((m) => m.ConfirmDialog));
 
 export type CommentActions = {

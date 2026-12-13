@@ -11,9 +11,10 @@ const SIZES = [
   { name: "390", width: 390, height: 844 },
 ];
 
+// The dialog is fixed to the viewport, so that is what is shot: a full-page shot resizes the window, which closes an open select.
 async function shoot(page: Page, size: string, name: string) {
   await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
-  await page.screenshot({ path: `${shotDir()}/${size}/${name}.png`, fullPage: true });
+  await page.screenshot({ path: `${shotDir()}/${size}/${name}.png` });
 }
 
 test.beforeAll(async () => {

@@ -41,7 +41,6 @@ export function CommentsPanel({
         <h2 className="text-sm font-semibold">Comments</h2>
         <Select
           label="Filter comments"
-          hideLabel
           value={filter}
           onValueChange={(value) => onFilterChange(value as Filter)}
           options={[

@@ -1,30 +1,30 @@
-import { toast as glassToast } from "@ui-sdk/react/toast";
+// A small store for the two kinds of message the app shows. `Toaster` renders it.
+export type Toast = { id: number; kind: "error" | "success"; message: string };
 
-// The toaster is glass, so its code loads the first time a toast is shown, not with every page.
-let wanted = false;
+let toasts: Toast[] = [];
+let nextId = 1;
 const listeners = new Set<() => void>();
 
-function want() {
-  if (wanted) return;
-  wanted = true;
+function emit(next: Toast[]) {
+  toasts = next;
   listeners.forEach((listener) => listener());
 }
 
-export const toastWanted = {
+function show(kind: Toast["kind"], message: string) {
+  const id = nextId++;
+  emit([...toasts, { id, kind, message }]);
+  setTimeout(() => emit(toasts.filter((t) => t.id !== id)), 5000);
+}
+
+export const toastStore = {
   subscribe(listener: () => void) {
     listeners.add(listener);
     return () => void listeners.delete(listener);
   },
-  get: () => wanted,
+  get: () => toasts,
 };
 
 export const toast = {
-  error(message: string) {
-    want();
-    return glassToast.error(message);
-  },
-  success(message: string) {
-    want();
-    return glassToast.success(message);
-  },
+  error: (message: string) => show("error", message),
+  success: (message: string) => show("success", message),
 };

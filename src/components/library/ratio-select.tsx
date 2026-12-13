@@ -19,7 +19,6 @@ export function RatioSelect({ value }: { value: FrameRatio }) {
   return (
     <Select
       label="Thumbnail shape"
-      hideLabel
       value={value}
       onValueChange={onChange}
       options={FRAME_RATIOS.map((r) => ({ value: r.value, label: r.label }))}

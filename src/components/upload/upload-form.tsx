@@ -6,8 +6,8 @@ import { FileVideo, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Segmented } from "@/components/ui/segmented";
 import { Select } from "@/components/ui/select";
-import { GlassTabs } from "@/components/liquid-glass";
 import type { CollectionSummary } from "@/lib/library";
 import { STATUSES, isStatus, type AdStatus } from "@/lib/status";
 import { getBrowserClient } from "@/lib/supabase/browser";
@@ -236,7 +236,7 @@ export function UploadForm({ collections, ads, maxMb, presetAdId, onDone }: Prop
         </div>
       )}
 
-      <GlassTabs
+      <Segmented
         aria-label="Upload as"
         value={mode}
         onValueChange={(value) => (value === "new" || ads.length) && setMode(value)}
@@ -253,7 +253,7 @@ export function UploadForm({ collections, ads, maxMb, presetAdId, onDone }: Prop
             <label htmlFor="upload-title" className="font-medium">
               Title
             </label>
-            <Input id="upload-title" value={title} maxLength={120} onValueChange={setTitle} />
+            <Input id="upload-title" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Select
@@ -279,7 +279,7 @@ export function UploadForm({ collections, ads, maxMb, presetAdId, onDone }: Prop
               placeholder="Collection name"
               maxLength={80}
               value={newCollection}
-              onValueChange={setNewCollection}
+              onChange={(e) => setNewCollection(e.target.value)}
               autoFocus
             />
           )}

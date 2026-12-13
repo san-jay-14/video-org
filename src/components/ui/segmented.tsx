@@ -1,8 +1,6 @@
 "use client"
 
 import { useId } from "react"
-import { GlassTabs } from "@/components/liquid-glass"
-import { useGlass } from "@/components/glass-context"
 import { cn } from "@/lib/utils"
 
 type Props<T extends string> = {
@@ -13,15 +11,12 @@ type Props<T extends string> = {
   className?: string
 }
 
-/** A row of exclusive choices. Plain where glass is off, so the review page never starts the glass engine. */
+/** A row of exclusive choices: native radio buttons, so the arrow keys and screen readers work without any script. */
 export function Segmented<T extends string>({ options, value, onValueChange, className, ...rest }: Props<T>) {
-  const glass = useGlass()
   const name = useId()
 
-  if (glass) return <GlassTabs options={options} value={value} onValueChange={onValueChange} className={className} {...rest} />
-
   return (
-    <div role="radiogroup" aria-label={rest["aria-label"]} className={cn("inline-flex rounded-full bg-subtle p-1", className)}>
+    <div role="radiogroup" aria-label={rest["aria-label"]} className={cn("glass-surface inline-flex rounded-full p-1", className)}>
       {options.map((option) => (
         <label key={option.value} className="relative">
           <input
@@ -32,7 +27,7 @@ export function Segmented<T extends string>({ options, value, onValueChange, cla
             onChange={() => onValueChange(option.value)}
             className="peer absolute inset-0 m-0 cursor-pointer opacity-0"
           />
-          <span className="block rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground peer-checked:bg-card peer-checked:text-foreground peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-ring">
+          <span className="block rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition-colors peer-checked:bg-card peer-checked:text-foreground peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-ring">
             {option.label}
           </span>
         </label>

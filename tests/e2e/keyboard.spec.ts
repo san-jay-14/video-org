@@ -10,9 +10,7 @@ async function tabThrough(page: Page, wanted: string[], max = 60) {
     await page.keyboard.press("Tab");
     const stop = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement;
-      // A glass text field draws its ring on the pill around the input.
-      const ringed = el.closest("[data-glass-host]") ?? el;
-      const style = getComputedStyle(ringed);
+      const style = getComputedStyle(el);
       const name = el.getAttribute("aria-label") ?? el.textContent?.trim() ?? el.getAttribute("placeholder") ?? "";
       return { name, visible: style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0 };
     });

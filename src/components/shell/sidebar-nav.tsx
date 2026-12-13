@@ -119,7 +119,7 @@ export function SidebarNav({
           autoFocus
           onKeyDown={onNewKeyDown}
           onBlur={create}
-          fieldSize="sm"
+          className="h-8"
         />
       ) : (
         <button

@@ -23,7 +23,7 @@ type Props = {
 
 export function UploadProvider({ collections, ads, maxMb, children }: Props) {
   const [state, setState] = useState<{ open: boolean; adId?: string }>({ open: false });
-  // The dialog is glass; its code loads the first time it is wanted, not with every page.
+  // The dialog loads the first time it is wanted, not with every page.
   const [loaded, setLoaded] = useState(false);
   const close = () => setState({ open: false });
 

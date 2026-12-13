@@ -5,18 +5,19 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MoreHorizontal } from "lucide-react";
 import { toast } from "@/lib/toast";
+import { Button } from "@/components/ui/button";
 import {
-  GlassMenu,
-  GlassMenuContent,
-  GlassMenuItem,
-  GlassMenuRadioGroup,
-  GlassMenuRadioItem,
-  GlassMenuSeparator,
-  GlassMenuSub,
-  GlassMenuSubContent,
-  GlassMenuSubTrigger,
-  GlassMenuTrigger,
-} from "@/components/liquid-glass/glass-menu";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import type { CollectionSummary, LibraryAd } from "@/lib/library";
 import { relativeTime } from "@/lib/relative-time";
 import { STATUSES, isStatus } from "@/lib/status";
@@ -66,9 +67,9 @@ export function AdCard({
 
   return (
     <div className="group relative pt-4" data-stack={behind || undefined}>
-      {behind >= 2 && <div aria-hidden className="absolute inset-x-4 top-0 h-8 rounded-2xl border bg-card backdrop-blur" />}
-      {behind >= 1 && <div aria-hidden className="absolute inset-x-2 top-2 h-8 rounded-2xl border bg-card backdrop-blur" />}
-      <div className="relative rounded-2xl border bg-card shadow-[0_1px_2px_var(--shadow-color)] backdrop-blur-xl transition-shadow hover:shadow-popover">
+      {behind >= 2 && <div aria-hidden className="absolute inset-x-4 top-0 h-8 rounded-2xl border bg-card" />}
+      {behind >= 1 && <div aria-hidden className="absolute inset-x-2 top-2 h-8 rounded-2xl border bg-card" />}
+      <div className="relative rounded-2xl border bg-card shadow-[0_1px_2px_var(--shadow-color)] transition-shadow hover:shadow-popover">
         <Link href={`/ads/${ad.id}`} className="block rounded-2xl">
           <FrameImage src={thumbUrl} aspect={aspect} className="rounded-t-2xl" />
           <div className="flex flex-col gap-2 p-3">
@@ -83,52 +84,56 @@ export function AdCard({
           </div>
         </Link>
 
-        <GlassMenu>
-          <GlassMenuTrigger
-            aria-label={`Actions for ${ad.title}`}
-            className="absolute top-2 right-2 size-10! px-0! opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[popup-open]:opacity-100 max-lg:opacity-100"
-          >
-            <MoreHorizontal />
-          </GlassMenuTrigger>
-          <GlassMenuContent align="end" side="bottom" className="w-52">
-            <GlassMenuItem onSelect={() => setRenaming(true)}>Rename</GlassMenuItem>
-            <GlassMenuSub>
-              <GlassMenuSubTrigger>Change status</GlassMenuSubTrigger>
-              <GlassMenuSubContent>
-                <GlassMenuRadioGroup
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label={`Actions for ${ad.title}`}
+              className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 max-lg:opacity-100"
+            >
+              <MoreHorizontal />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" side="bottom" className="min-w-52">
+            <DropdownMenuItem onSelect={() => setRenaming(true)}>Rename</DropdownMenuItem>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>Change status</DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuRadioGroup
                   value={ad.status}
                   onValueChange={(value) => isStatus(value) && update({ status: value })}
                 >
                   {STATUSES.map((s) => (
-                    <GlassMenuRadioItem closeOnSelect key={s.value} value={s.value}>
+                    <DropdownMenuRadioItem key={s.value} value={s.value}>
                       {s.label}
-                    </GlassMenuRadioItem>
+                    </DropdownMenuRadioItem>
                   ))}
-                </GlassMenuRadioGroup>
-              </GlassMenuSubContent>
-            </GlassMenuSub>
-            <GlassMenuSub>
-              <GlassMenuSubTrigger>Move to collection</GlassMenuSubTrigger>
-              <GlassMenuSubContent>
-                <GlassMenuRadioGroup
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>Move to collection</DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuRadioGroup
                   value={ad.collectionId ?? NONE}
                   onValueChange={(value) => update({ collection_id: value === NONE ? null : value })}
                 >
-                  <GlassMenuRadioItem closeOnSelect value={NONE}>No collection</GlassMenuRadioItem>
+                  <DropdownMenuRadioItem value={NONE}>No collection</DropdownMenuRadioItem>
                   {collections.map((c) => (
-                    <GlassMenuRadioItem closeOnSelect key={c.id} value={c.id}>
+                    <DropdownMenuRadioItem key={c.id} value={c.id}>
                       {c.name}
-                    </GlassMenuRadioItem>
+                    </DropdownMenuRadioItem>
                   ))}
-                </GlassMenuRadioGroup>
-              </GlassMenuSubContent>
-            </GlassMenuSub>
-            <GlassMenuSeparator />
-            <GlassMenuItem destructive onSelect={() => setDeleting(true)}>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
               Delete
-            </GlassMenuItem>
-          </GlassMenuContent>
-        </GlassMenu>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
 
         {renaming && (
           <NameDialog
