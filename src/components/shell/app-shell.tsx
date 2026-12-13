@@ -42,7 +42,7 @@ export function AppShell({ appName, collections, total, user, children }: Props)
       <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
         <aside className="sticky top-0 hidden h-screen flex-col border-r bg-subtle backdrop-blur-2xl lg:flex">
           <div className="flex h-16 shrink-0 items-center">{brand}</div>
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <SidebarNav collections={collections} total={total} />
           </div>
           <div className="shrink-0 border-t p-3">{account}</div>

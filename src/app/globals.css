@@ -97,7 +97,8 @@
 .dark {
   color-scheme: dark;
   --shadow-color: rgba(0, 0, 0, 0.55);
-  --bg-subtle: rgba(255, 255, 255, 0.05);
+  /* Dark, not white-at-low-opacity: the glass reads the nearest painted background, and white (even faint) makes it pick its light look. */
+  --bg-subtle: rgba(20, 26, 38, 0.62);
   --border-strong: rgba(255, 255, 255, 0.2);
   --brand: #f2c14e;
   --brand-hover: #f7d27a;
@@ -115,7 +116,7 @@
 
   --background: #0a0d14;
   --foreground: #eceff5;
-  --card: rgba(255, 255, 255, 0.06);
+  --card: rgba(26, 33, 48, 0.72);
   --card-foreground: #eceff5;
   --popover: #151a24;
   --popover-foreground: #e8ebef;
@@ -126,6 +127,11 @@
   --destructive: #f0605d;
   --border: rgba(255, 255, 255, 0.1);
   --ring: var(--brand);
+}
+
+/* The kit's dim behind a glass dialog also blurs the page. */
+[data-glass-skip][class*="glass-dialog-dim"] {
+  backdrop-filter: blur(10px);
 }
 
 @layer base {
@@ -153,7 +159,16 @@
 
 /* One focus style everywhere: 2px accent ring, 2px offset. Unlayered so it wins over component utilities. */
 :focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* A glass text field shows the ring around its pill, not around the square input inside it. */
+[data-glass-host] input:focus-visible {
+  outline: none;
+}
+[data-glass-host]:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
