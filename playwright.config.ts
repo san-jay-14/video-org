@@ -29,7 +29,7 @@ export default defineConfig({
       use: { storageState },
       dependencies: ["setup"],
     },
-    { name: "shots", testDir: "tests/shots", use: { storageState }, dependencies: ["setup"] },
+    { name: "shots", testDir: "tests/shots", use: { storageState: ".auth/e2e-light.json" }, dependencies: ["setup"] },
     { name: "shots-dark", testDir: "tests/shots", use: { storageState, colorScheme: "dark" }, dependencies: ["setup"] },
   ],
   webServer: {

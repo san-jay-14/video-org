@@ -33,6 +33,10 @@ export async function LibraryPage({ collection, searchParams }: Props) {
         <div className="flex flex-col gap-1">
           {collection && <p className="text-muted-foreground">Collections</p>}
           <h1 className="truncate text-3xl font-semibold tracking-tight">{collection ? collection.name : "All ads"}</h1>
+          <p className="text-sm text-muted-foreground tabular-nums">
+            {ads.length} {ads.length === 1 ? "ad" : "ads"}
+            {ads.length !== scoped.length && ` of ${scoped.length}`}
+          </p>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <LibraryTabs />
@@ -56,7 +60,7 @@ export async function LibraryPage({ collection, searchParams }: Props) {
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center gap-4 py-16 text-center">
+        <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed py-20 text-center">
           <p className="text-muted-foreground">
             {scoped.length ? "No ads match your filters." : "No ads here yet."}
           </p>

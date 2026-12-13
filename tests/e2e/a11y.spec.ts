@@ -35,7 +35,8 @@ test("axe: empty library", async ({ page }) => {
 for (const scheme of ["light", "dark"] as const) {
 test(`axe (${scheme}): library, upload dialog, review page, composer and export dialog`, async ({ page }) => {
   await cleanupAll();
-  await page.emulateMedia({ colorScheme: scheme });
+  // Dark is the default theme, so each run picks its theme explicitly.
+  await page.addInitScript((theme) => localStorage.setItem("theme", theme), scheme);
   const { adId, versionId } = await seedVideoAd(`${PREFIX} Axe`);
   const other = await otherUserId();
   const first = await seedComment({ versionId, authorId: other, body: "Logo is cut off", timestampSec: 2 });

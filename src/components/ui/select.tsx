@@ -20,7 +20,7 @@ export function Select({ label, options, value, onValueChange, placeholder, clas
       <SelectPrimitive.Trigger
         aria-label={label}
         className={cn(
-          "glass-surface flex h-10 w-full items-center justify-between gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors outline-none hover:bg-(--glass-fill-hover) data-[state=open]:bg-(--glass-fill-hover)",
+          "glass-surface flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition-[background-color,border-color] duration-150 outline-none hover:border-hover hover:bg-(--glass-fill-hover) data-[state=open]:border-ring data-[state=open]:bg-(--glass-fill-hover)",
           className
         )}
       >
@@ -34,7 +34,7 @@ export function Select({ label, options, value, onValueChange, placeholder, clas
           position="popper"
           sideOffset={6}
           align="start"
-          className="glass-panel z-50 min-w-(--radix-select-trigger-width) overflow-hidden rounded-2xl p-1.5 text-popover-foreground"
+          className="glass-panel z-50 min-w-(--radix-select-trigger-width) overflow-hidden rounded-xl p-1.5 text-popover-foreground"
         >
           <SelectPrimitive.Viewport>
             {options.map((o) => (
@@ -42,7 +42,7 @@ export function Select({ label, options, value, onValueChange, placeholder, clas
                 key={o.value}
                 value={o.value}
                 disabled={o.disabled}
-                className="relative flex h-9 cursor-pointer items-center rounded-full pr-8 pl-3.5 text-sm outline-none select-none data-disabled:opacity-50 data-highlighted:bg-foreground/8"
+                className="relative flex h-9 cursor-pointer items-center rounded-md pr-8 pl-3 text-sm outline-none select-none data-disabled:opacity-50 data-highlighted:bg-foreground/8 data-highlighted:text-hover"
               >
                 <SelectPrimitive.ItemText>{o.label}</SelectPrimitive.ItemText>
                 <SelectPrimitive.ItemIndicator className="absolute right-3">

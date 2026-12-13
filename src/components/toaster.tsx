@@ -13,7 +13,7 @@ export function Toaster() {
         <div
           key={t.id}
           role={t.kind === "error" ? "alert" : "status"}
-          className="glass-panel pointer-events-auto max-w-sm rounded-full px-5 py-3 text-sm text-popover-foreground"
+          className="glass-panel pointer-events-auto max-w-sm rounded-xl px-4 py-3 text-sm text-popover-foreground"
         >
           {t.message}
         </div>

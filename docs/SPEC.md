@@ -51,7 +51,7 @@ Private tool for 3 trusted teammates. Equal permissions. Replaces a WhatsApp wor
 - F14. The comment appears in the list immediately (optimistic). The frame uploads and the row saves in the background. A failure shows a retry control on that comment, never a blocking error.
 - F15. Comments are sorted by timestamp; replies sit under their parent, oldest first. Each shows author, timestamp chip (click to seek), frame thumbnail (click to enlarge), body, relative time.
 - F16. Reply (one level), resolve and reopen (any teammate), edit and delete (own comments only; deleting a parent deletes its replies). List filter: Open (default) or All.
-- F17. During playback the comment whose timestamp is the latest at or before the playhead is highlighted. The list does **not** auto-scroll.
+- F17. During playback the comment whose timestamp is the latest at or before the playhead is highlighted. With Follow playback on (the default) the list scrolls to it when it is out of view; it never scrolls the page.
 - F18. Realtime: a comment, reply, edit, resolve or delete by one user appears for others within 2 s with no reload.
   - AC-14: Adding a comment pauses the video and stores the timestamp and a non-empty frame image.
   - AC-15: The comment row is visible within 150 ms of submit even when the insert request is delayed 1.5 s.
@@ -59,6 +59,12 @@ Private tool for 3 trusted teammates. Equal permissions. Replaces a WhatsApp wor
   - AC-17: Reply, resolve, reopen, edit, delete behave per F16; others' comments have no edit or delete controls.
   - AC-18: Two browser sessions: a comment added in one appears in the other within 2 s; same for resolve and delete.
   - AC-19: The frame image for a comment loads (HTTP 200, non-zero natural size), which proves canvas capture was not blocked by CORS.
+  - AC-19a: Search, #tag chips, the seven filters and the sort toggle narrow and reorder the list (`tests/e2e/chat.spec.ts`; the view logic is unit-tested in `comment-view.test.ts`).
+  - AC-19b: J and K (and the Previous and Next buttons) move the playhead to the neighbouring pinned note and highlight it; `/` focuses the search; `?` opens the shortcuts list.
+  - AC-19c: A time written in a note (0:06) seeks the video, a #tag in a note filters the list, and Copy link copies `/ads/<id>?v=<n>&c=<comment>`.
+  - AC-19d: An unsent note survives a reload per version and is cleared once sent; quick notes fill the field; Pause while typing (off by default) pauses playback on the first key.
+  - AC-19e: A captured frame can be marked up (pen, arrow, box) and the marked-up picture is what is saved with the note.
+  - AC-19f: Replies beyond three fold to the latest two with a Show earlier replies button.
 
 ### Export
 - F19. Export dialog from the review page with two tabs and an "Include resolved" checkbox (default off). Both formats are built client-side from the comments in memory (instant). Buttons: Copy, Download `.txt`.

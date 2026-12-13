@@ -86,7 +86,7 @@ export function MentionTextarea({ value, onValueChange, onKeyDown, placement = "
           role="listbox"
           aria-label="Mention a teammate"
           className={cn(
-            "absolute left-0 z-20 max-h-48 w-56 overflow-y-auto rounded-md border bg-popover p-1 text-sm text-popover-foreground shadow-popover",
+            "absolute left-0 z-20 max-h-48 w-56 overflow-y-auto glass-panel rounded-xl p-1.5 text-sm text-popover-foreground",
             placement === "above" ? "bottom-full mb-1" : "top-full mt-1",
           )}
         >
@@ -101,7 +101,7 @@ export function MentionTextarea({ value, onValueChange, onKeyDown, placement = "
                 event.preventDefault();
                 choose(name);
               }}
-              className={cn("cursor-pointer rounded-sm px-2 py-1.5", i === index && "bg-accent text-accent-foreground")}
+              className={cn("cursor-pointer rounded-md px-2.5 py-1.5 transition-colors", i === index && "bg-violet-subtle text-violet-ink")}
             >
               @{name}
             </li>

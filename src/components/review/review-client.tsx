@@ -4,15 +4,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Sparkles } from "lucide-react";
 import { UploadButton } from "@/components/upload/upload-provider";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { captureFrame } from "@/lib/capture-frame";
+import { neighbourTime } from "@/lib/comment-view";
 import { selectThreads, type Comment } from "@/lib/comments-reducer";
 import { updateAd } from "@/lib/update-ad";
 import { STATUSES, isStatus, type AdStatus } from "@/lib/status";
 import { toast } from "@/lib/toast";
+import { useStoredFlag } from "@/lib/use-stored-flag";
 import type { CommentActions } from "./comment-item";
 import { CommentsPanel, type Filter } from "./comments-panel";
 import type { Attachment } from "./composer";
@@ -22,6 +24,8 @@ import { useComments } from "./use-comments";
 
 const ExportDialog = dynamic(() => import("./export-dialog").then((m) => m.ExportDialog));
 const FrameLightbox = dynamic(() => import("./frame-lightbox").then((m) => m.FrameLightbox));
+const FrameAnnotator = dynamic(() => import("./frame-annotator").then((m) => m.FrameAnnotator));
+const ShortcutsDialog = dynamic(() => import("./shortcuts-dialog").then((m) => m.ShortcutsDialog));
 
 type Props = {
   ad: { id: string; title: string; status: AdStatus; collection: { id: string; name: string } | null };
@@ -52,6 +56,9 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
   const attachmentRef = useRef<Attachment | null>(null);
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [shortcuts, setShortcuts] = useState(false);
+  const [annotating, setAnnotating] = useState<Blob | null>(null);
+  const [pauseOnType, setPauseOnType] = useStoredFlag("pause-on-type", false);
   // The dialogs load the first time one is wanted, not with the page.
   const [dialogsLoaded, setDialogsLoaded] = useState(false);
   const [status, setStatus] = useState(ad.status);
@@ -98,10 +105,6 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
 
   const onMarkerClick = useCallback((id: string) => setFocusId(id), []);
 
-  useEffect(() => {
-    if (focusId) document.getElementById(`comment-${focusId}`)?.scrollIntoView({ block: "nearest" });
-  }, [focusId]);
-
   const updateAttachment = (next: Attachment | null) => {
     attachmentRef.current = next;
     setAttachment(next);
@@ -131,6 +134,51 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
     updateAttachment(null);
   }, []);
 
+  /** Draws on the captured frame in a dialog; the marked-up picture replaces the original. */
+  const annotate = useCallback(async () => {
+    const frame = await attachmentRef.current?.frame;
+    if (!frame) return;
+    setDialogsLoaded(true);
+    setAnnotating(frame);
+  }, []);
+
+  const saveMarkup = useCallback((marked: Blob) => {
+    const current = attachmentRef.current;
+    if (!current) return;
+    if (current.previewUrl) URL.revokeObjectURL(current.previewUrl);
+    updateAttachment({ time: current.time, frame: Promise.resolve(marked), previewUrl: URL.createObjectURL(marked) });
+    setAnnotating(null);
+  }, []);
+
+  /** Takes the frame on screen now in place of the one already pinned. */
+  const retakeFrame = useCallback(() => {
+    detachFrame();
+    attachFrame();
+  }, [attachFrame, detachFrame]);
+
+  /** Jumps the video to the previous or next pinned note and highlights it. */
+  const stepNote = useCallback(
+    (direction: -1 | 1) => {
+      const video = player.current?.getVideo();
+      if (!video) return;
+      const target = neighbourTime(
+        markers.map((m) => m.time),
+        video.currentTime,
+        direction,
+      );
+      if (target === null) return;
+      player.current?.seek(target);
+      setFocusId(markers.find((m) => m.time === target)?.id ?? null);
+    },
+    [markers],
+  );
+
+  const pauseForTyping = useCallback(() => {
+    if (!pauseOnType) return;
+    const video = player.current?.getVideo();
+    if (video && !video.paused) video.pause();
+  }, [pauseOnType]);
+
   const submitNote = useCallback(
     (body: string) => {
       const current = attachmentRef.current;
@@ -148,7 +196,7 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
     [add],
   );
 
-  const actions = useMemo<CommentActions>(
+  const actions = useMemo<Omit<CommentActions, "tag">>(
     () => ({
       seek: (seconds) => player.current?.seek(seconds),
       openFrame: (url) => {
@@ -159,8 +207,15 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
       update,
       remove,
       retry,
+      copyLink: (id) => {
+        const url = `${location.origin}/ads/${ad.id}?v=${version.number}&c=${id}`;
+        navigator.clipboard.writeText(url).then(
+          () => toast.success("Link copied."),
+          () => toast.error("Could not copy the link."),
+        );
+      },
     }),
-    [add, update, remove, retry],
+    [add, update, remove, retry, ad.id, version.number],
   );
 
   useEffect(() => {
@@ -191,6 +246,21 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
         case "ArrowRight":
           handle.seekBy(step);
           break;
+        case "j":
+        case "J":
+          stepNote(1);
+          break;
+        case "k":
+        case "K":
+          stepNote(-1);
+          break;
+        case "/":
+          document.getElementById("comment-search")?.focus();
+          break;
+        case "?":
+          setDialogsLoaded(true);
+          setShortcuts(true);
+          break;
         case "m":
         case "M":
           handle.toggleMute();
@@ -206,7 +276,7 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [attachFrame, detachFrame]);
+  }, [attachFrame, detachFrame, stepNote]);
 
   return (
     <PeopleProvider value={people}>
@@ -242,6 +312,7 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
                 setDialogsLoaded(true);
                 setExporting(true);
               }}>
+              <Sparkles className="text-violet-ink" data-icon="inline-start" />
               Export
             </Button>
             <UploadButton adId={ad.id} label="New version" variant="outline" />
@@ -262,16 +333,28 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
             />
           </div>
           <CommentsPanel
+            versionId={version.id}
             threads={threads}
             filter={filter}
             onFilterChange={setFilter}
             highlightId={focusId ?? activeId}
-            meId={me.id}
+            highlightPinned={focusId !== null}
+            me={me}
             actions={actions}
             attachment={attachment}
             onAttachFrame={attachFrame}
             onDetachFrame={detachFrame}
+            onRetake={retakeFrame}
+            onAnnotate={annotate}
             onSubmitNote={submitNote}
+            onStep={stepNote}
+            onShortcuts={() => {
+              setDialogsLoaded(true);
+              setShortcuts(true);
+            }}
+            pauseOnType={pauseOnType}
+            onPauseOnTypeChange={setPauseOnType}
+            onComposerInput={pauseForTyping}
           />
         </div>
 
@@ -279,6 +362,8 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
           <>
             <ExportDialog open={exporting} onOpenChange={setExporting} details={exportDetails} comments={comments} />
             <FrameLightbox url={lightbox} onClose={() => setLightbox(null)} />
+            <FrameAnnotator open={annotating !== null} onOpenChange={(open) => !open && setAnnotating(null)} frame={annotating} onSave={saveMarkup} />
+            <ShortcutsDialog open={shortcuts} onOpenChange={setShortcuts} />
           </>
         )}
       </div>

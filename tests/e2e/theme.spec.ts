@@ -12,8 +12,17 @@ async function chooseTheme(page: import("@playwright/test").Page, name: "Light" 
   await expect(page.getByRole("menu")).toBeHidden();
 }
 
-test("the theme can be switched from the account menu and is remembered", async ({ page }) => {
+test("a first visit is dark, whatever the operating system prefers", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  await expect(html(page)).toHaveClass(/dark/);
+});
+
+test("the theme can be switched from the account menu and is remembered", async ({ page }) => {
+  // Start from light; once a choice is stored the script leaves it alone.
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("theme")) localStorage.setItem("theme", "light");
+  });
   await page.goto("/");
   await expect(html(page)).not.toHaveClass(/dark/);
   const lightBackground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);

@@ -15,8 +15,10 @@ import { cn } from "@/lib/utils";
 
 const linkClass = (active: boolean) =>
   cn(
-    "flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2.5 py-2 transition-colors",
-    active ? "bg-brand-subtle font-medium text-brand-ink" : "text-foreground hover:bg-foreground/6",
+    "relative flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2.5 py-2 transition-colors duration-150",
+    active
+      ? "bg-brand-subtle font-medium text-brand-ink before:absolute before:inset-y-1.5 before:-left-3 before:w-1 before:rounded-r-full before:bg-brand"
+      : "text-foreground/80 hover:bg-foreground/6 hover:text-hover",
   );
 
 export function SidebarNav({
@@ -88,7 +90,7 @@ export function SidebarNav({
         </Link>
       </div>
 
-      <div className="mt-4 mb-1 px-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+      <div className="mt-5 mb-1 px-2.5 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
         Collections
       </div>
 
@@ -125,7 +127,7 @@ export function SidebarNav({
         <button
           type="button"
           onClick={() => setCreating(true)}
-          className="flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-muted-foreground transition-colors hover:bg-foreground/6 hover:text-foreground"
+          className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-muted-foreground transition-colors duration-150 hover:bg-foreground/6 hover:text-hover"
         >
           <Plus className="size-4" />
           New collection

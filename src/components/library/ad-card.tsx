@@ -69,7 +69,7 @@ export function AdCard({
     <div className="group relative pt-4" data-stack={behind || undefined}>
       {behind >= 2 && <div aria-hidden className="absolute inset-x-4 top-0 h-8 rounded-2xl border bg-card" />}
       {behind >= 1 && <div aria-hidden className="absolute inset-x-2 top-2 h-8 rounded-2xl border bg-card" />}
-      <div className="relative rounded-2xl border bg-card shadow-[0_1px_2px_var(--shadow-color)] transition-shadow hover:shadow-popover">
+      <div className="relative rounded-2xl border bg-card shadow-[0_1px_2px_var(--shadow-color)] transition-[transform,box-shadow,border-color] duration-200 ease-(--ease-out-soft) hover:-translate-y-0.5 hover:border-border-strong hover:shadow-popover">
         <Link href={`/ads/${ad.id}`} className="block rounded-2xl">
           <FrameImage src={thumbUrl} aspect={aspect} className="rounded-t-2xl" />
           <div className="flex flex-col gap-2 p-3">

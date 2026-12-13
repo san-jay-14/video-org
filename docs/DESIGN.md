@@ -20,7 +20,7 @@ Goal: a clean, classy, premium, Vimeo-like product. Quiet and spacious: white su
 | status in progress | text `#8A5A00` on `#FFF4DB` |
 | status approved | text `#17693A` on `#E3F4EA` |
 
-- Font: **Inter** via `next/font`, weights 400, 500, 600. Base 14 px, line-height 1.5. Page titles 24/600, section titles 16/600, small 12.
+- Font: **Switzer** (Fontshare hosted CSS), weights 400, 500, 600, 700. Base 14 px, line-height 1.5. Page titles 24/600, section titles 16/600, small 12.
 - Spacing: 4 px base, use 4, 8, 12, 16, 24, 32, 48.
 - Radius: 8 px cards and dialogs, 6 px inputs and buttons.
 - Shadow: none on cards. Only popovers, dropdowns and dialogs get `0 8px 24px rgba(20,24,31,0.12)`.

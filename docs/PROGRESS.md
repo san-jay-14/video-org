@@ -24,5 +24,7 @@
 - Follow-up (owner request, 2026-12-13): profile menu painted again (default glass trigger with explicit colours), upload dialog without scrollbars, glass inputs and collection menu so library pages are consistent, gold theme replacing blue.
 - Follow-up (owner request, 2026-12-13): glass kit removed on every page, replaced by a CSS-only glass look (see DECISIONS).
 
+- Follow-up (owner request, 2026-12-13): new palette (orange, purple, yellow on #181818) and Switzer across the app, dark by default; flatter, calmer controls (smaller radii, hover and press states); the comment panel rebuilt with search, filters, sort, tags, note stepping, follow playback, drafts, frame mark up, presence and a shortcuts dialog (see DECISIONS).
+
 ## Blockers
 - Perf budget "open with 300 comments < 1.5 s" fails intermittently on 2026-12-11. Cause: network latency to Supabase, not the follow-up code. Same test, 5 runs each: previous commit 5ff5aee 1.35 to 1.98 s (median 1.68), current 1.76 to 2.25 s (median 1.92); earlier the same day 1.1 to 1.4 s. Raw Supabase round trips that day ranged 63 to 472 ms. The page makes two serial network phases (the query batch, then frame signing). Budget not widened. Re-check on a quiet network; if it still fails, move frame signing into the first batch.

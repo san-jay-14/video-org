@@ -28,7 +28,7 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="glass-surface flex w-full items-center gap-3 rounded-full p-2 pr-4 text-left transition-colors hover:bg-(--glass-fill-hover) data-[state=open]:bg-(--glass-fill-hover)">
+      <DropdownMenuTrigger className="glass-surface flex w-full items-center gap-3 rounded-xl p-2 pr-3 text-left transition-colors hover:bg-(--glass-fill-hover) data-[state=open]:bg-(--glass-fill-hover)">
         <span className="sr-only">Account menu</span>
         <Avatar aria-hidden>
           <AvatarFallback className="bg-brand-subtle text-xs font-medium text-brand-ink">

@@ -16,7 +16,7 @@ export function Segmented<T extends string>({ options, value, onValueChange, cla
   const name = useId()
 
   return (
-    <div role="radiogroup" aria-label={rest["aria-label"]} className={cn("glass-surface inline-flex rounded-full p-1", className)}>
+    <div role="radiogroup" aria-label={rest["aria-label"]} className={cn("glass-surface inline-flex rounded-lg p-1", className)}>
       {options.map((option) => (
         <label key={option.value} className="relative">
           <input
@@ -27,7 +27,7 @@ export function Segmented<T extends string>({ options, value, onValueChange, cla
             onChange={() => onValueChange(option.value)}
             className="peer absolute inset-0 m-0 cursor-pointer opacity-0"
           />
-          <span className="block rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition-colors peer-checked:bg-card peer-checked:text-foreground peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-ring">
+          <span className="block rounded-md px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-hover peer-checked:bg-brand peer-checked:text-neutral-900 peer-checked:shadow-sm peer-checked:hover:text-neutral-900 peer-focus-visible:outline-2 peer-focus-visible:outline-ring">
             {option.label}
           </span>
         </label>

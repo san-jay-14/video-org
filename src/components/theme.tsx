@@ -5,12 +5,12 @@ import { createContext, useCallback, useContext, useEffect, useSyncExternalStore
 export type Theme = "light" | "dark" | "system";
 const KEY = "theme";
 
-/** Runs before first paint so a dark page never flashes white. Keep in step with ThemeProvider below. */
-export const themeScript = `try{var t=localStorage.getItem("${KEY}");document.documentElement.classList.toggle("dark",t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))}catch(e){}`;
+/** Runs before first paint so a dark page never flashes white. Dark is the default. Keep in step with ThemeProvider below. */
+export const themeScript = `try{var t=localStorage.getItem("${KEY}");document.documentElement.classList.toggle("dark",t==="system"?matchMedia("(prefers-color-scheme: dark)").matches:t!=="light")}catch(e){}`;
 
 const ThemeContext = createContext<{ theme: Theme; dark: boolean; setTheme: (theme: Theme) => void }>({
-  theme: "system",
-  dark: false,
+  theme: "dark",
+  dark: true,
   setTheme: () => {},
 });
 
@@ -28,7 +28,7 @@ const subscribeStored = (callback: () => void) => {
 };
 const readStored = (): Theme => {
   const stored = localStorage.getItem(KEY);
-  return stored === "light" || stored === "dark" ? stored : "system";
+  return stored === "light" || stored === "system" ? stored : "dark";
 };
 
 const subscribeSystem = (callback: () => void) => {
@@ -39,7 +39,7 @@ const subscribeSystem = (callback: () => void) => {
 const readSystem = () => matchMedia("(prefers-color-scheme: dark)").matches;
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const theme = useSyncExternalStore(subscribeStored, readStored, () => "system" as Theme);
+  const theme = useSyncExternalStore(subscribeStored, readStored, () => "dark" as Theme);
   const systemDark = useSyncExternalStore(subscribeSystem, readSystem, () => false);
   const dark = theme === "dark" || (theme === "system" && systemDark);
 
@@ -48,8 +48,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [dark]);
 
   const setTheme = useCallback((next: Theme) => {
-    if (next === "system") localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, next);
+    localStorage.setItem(KEY, next);
     listeners.forEach((listener) => listener());
   }, []);
 

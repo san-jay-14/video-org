@@ -29,7 +29,10 @@ export function AppShell({ appName, collections, total, user, children }: Props)
   const showSearch = !onReview;
   const account = <UserMenu name={user.name} email={user.email} />;
   const brand = (
-    <Link href="/" className="px-5 text-lg font-semibold tracking-tight">
+    <Link href="/" className="group flex items-center gap-2.5 px-5 text-[17px] font-semibold tracking-tight">
+      <span aria-hidden className="grid size-6 place-items-center rounded-md bg-brand transition-colors group-hover:bg-brand-hover">
+        <span className="size-0 border-y-[5px] border-l-[8px] border-y-transparent border-l-neutral-900" />
+      </span>
       {appName}
     </Link>
   );
