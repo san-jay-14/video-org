@@ -65,7 +65,7 @@ Public sign-up is off on purpose. In the Supabase dashboard open Authentication,
 
 ## Deploy
 
-The app has not been deployed. When you are ready:
+Deployed at https://video-org.vercel.app (Vercel project imported from this repo; its origin is in `scripts/r2-cors.json` and applied to the bucket). To deploy elsewhere:
 
 1. Create a Vercel project from this repo. Set every variable in the table above except the three `SUPABASE_*` script variables and `E2E_*`. Do not set `SUPABASE_SERVICE_ROLE_KEY`, because the app does not need it.
 2. Do not set `NEXT_PUBLIC_E2E_METRICS`. It exists only in builds made by `npm run build:e2e`.
