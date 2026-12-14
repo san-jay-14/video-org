@@ -230,8 +230,8 @@ function PlayerImpl({ versionId, initialUrl, durationHint, markers, startAt, onA
   }
 
   return (
-    <div ref={rootRef} data-playing="false" data-muted="false" className="group/player flex flex-col bg-background">
-      <div className="relative aspect-video max-h-[70vh] w-full bg-[#0B0D10]">
+    <div ref={rootRef} data-playing="false" data-muted="false" className="group/player flex flex-col bg-background [&:fullscreen]:h-screen [&:fullscreen]:bg-black">
+      <div className="relative aspect-video max-h-[70vh] w-full bg-[#0B0D10] group-[:fullscreen]/player:aspect-auto group-[:fullscreen]/player:max-h-none group-[:fullscreen]/player:min-h-0 group-[:fullscreen]/player:flex-1">
         <video
           ref={videoRef}
           src={initialUrl}

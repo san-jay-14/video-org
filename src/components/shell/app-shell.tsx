@@ -30,8 +30,8 @@ export function AppShell({ appName, collections, total, user, children }: Props)
   const account = <UserMenu name={user.name} email={user.email} />;
   const brand = (
     <Link href="/" className="group flex items-center gap-2.5 px-5 text-[17px] font-semibold tracking-tight">
-      <span aria-hidden className="grid size-6 place-items-center rounded-md bg-brand transition-colors group-hover:bg-brand-hover">
-        <span className="size-0 border-y-[5px] border-l-[8px] border-y-transparent border-l-neutral-900" />
+      <span aria-hidden className="grid size-6 place-items-center rounded-md bg-(image:--grad-brand) transition-[filter] group-hover:brightness-110">
+        <span className="size-0 border-y-[5px] border-l-[8px] border-y-transparent border-l-primary-foreground" />
       </span>
       {appName}
     </Link>
@@ -39,7 +39,7 @@ export function AppShell({ appName, collections, total, user, children }: Props)
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="sticky top-0 hidden h-screen flex-col border-r bg-subtle lg:flex">
+      <aside className="sticky top-0 hidden h-screen flex-col border-r bg-(image:--chrome-side) lg:flex">
         <div className="flex h-16 shrink-0 items-center">{brand}</div>
         <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <SidebarNav collections={collections} total={total} />
@@ -48,14 +48,14 @@ export function AppShell({ appName, collections, total, user, children }: Props)
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className={cn("sticky top-0 z-10 flex h-16 shrink-0 items-center gap-3 border-b bg-background/60 px-4 lg:px-6", onReview ? "lg:hidden" : "backdrop-blur-md")}>
+        <header className={cn("sticky top-0 z-10 flex h-16 shrink-0 items-center gap-3 border-b bg-(image:--chrome-top) px-4 lg:px-6", onReview && "lg:hidden")}>
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu">
                 <Menu />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-[260px] bg-subtle p-0">
+            <SheetContent side="left" className="w-[260px] bg-(image:--chrome-side) p-0">
               <SheetTitle className="flex h-16 shrink-0 items-center px-5">{appName}</SheetTitle>
               <SheetDescription className="sr-only">Navigate collections</SheetDescription>
               <div className="min-h-0 flex-1 overflow-y-auto">

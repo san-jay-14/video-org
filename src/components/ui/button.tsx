@@ -6,22 +6,21 @@ import { cn } from "cn"
 import { Slot } from "radix-ui"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow,transform,border-color] duration-150 ease-(--ease-out-soft) outline-none select-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent text-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow,transform,border-color] duration-150 ease-(--ease-out-soft) outline-none select-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        // Orange is the action colour; hovering turns it yellow. Both carry dark text.
+        // Filled with the pink to mauve gradient; hovering brightens it and adds a glow.
         default:
-          "bg-brand font-semibold text-neutral-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_2px_rgba(0,0,0,0.25),0_6px_16px_-6px_rgba(255,87,34,0.55)] hover:bg-brand-hover hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_1px_2px_rgba(0,0,0,0.25),0_6px_16px_-6px_rgba(255,235,59,0.5)]",
-        outline:
-          "border-(--glass-edge) bg-(--glass-fill) shadow-[inset_0_1px_0_var(--glass-shine),var(--glass-drop)] hover:border-hover hover:bg-(--glass-fill-hover)",
-        // Purple is the second voice: the AI export and anything that speaks for the team.
+          "bg-(image:--grad-brand) font-semibold text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_1px_2px_rgba(0,0,0,0.3),0_8px_22px_-10px_rgba(217,139,166,0.7)] hover:brightness-110 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_1px_2px_rgba(0,0,0,0.3),0_10px_28px_-8px_rgba(240,182,196,0.85)]",
+        // The same gradient as an outline.
+        outline: "btn-outline text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.3)] hover:btn-outline-hover hover:text-brand-ink",
         secondary:
-          "bg-violet text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_1px_2px_rgba(0,0,0,0.25)] hover:bg-brand-hover hover:text-neutral-900",
+          "border-violet/50 bg-violet-subtle text-violet-ink hover:border-violet hover:bg-violet/30 hover:text-foreground",
         destructive:
           "bg-destructive text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_1px_2px_rgba(0,0,0,0.14)] hover:bg-destructive/90",
-        ghost: "hover:bg-foreground/8 hover:text-hover aria-expanded:bg-foreground/8 aria-expanded:text-foreground",
-        link: "text-brand-ink underline-offset-4 hover:text-hover hover:underline",
+        ghost: "hover:bg-foreground/8 hover:text-brand-ink aria-expanded:bg-foreground/8 aria-expanded:text-foreground",
+        link: "text-brand-ink underline-offset-4 hover:underline",
       },
       size: {
         default: "h-9 gap-1.5 px-4",

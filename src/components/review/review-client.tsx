@@ -281,7 +281,7 @@ export function ReviewClient({ ad, versions, version, initialComments, me, names
   return (
     <PeopleProvider value={people}>
       <div className="flex flex-col lg:h-screen">
-        <div className="flex min-h-16 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b bg-background/40 px-4 py-2 lg:flex-nowrap lg:px-6">
+        <div className="flex min-h-16 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b bg-(image:--chrome-top) px-4 py-2 lg:flex-nowrap lg:px-6">
           <Link
             href={ad.collection ? `/collections/${ad.collection.id}` : "/"}
             aria-label="Back to library"

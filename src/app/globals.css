@@ -4,6 +4,32 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Switzer comes through our own /fonts path (see next.config.ts), so ad blockers and tracking protection don't stop it. */
+@font-face {
+  font-family: "Switzer";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/BLNB4FAQFNK56DWWNF7PMGTCOTZHOEII/ST3WKSSDMBK2MIQQO3MAVYWLF4FTOLFV/6IN5WOLRCYP4G4MOCOHOMXNON6Q7MDAR.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Switzer";
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/OYB4CXKJQXKTNSLJMTDQOIVUL2V5EL7S/WYO2P7DQVV5RNXGMCUO2HL4RJP4VFUAS/6XPIMU23OJVRY676OG5YVJMWEHWICATX.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Switzer";
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/5SZVFDB7V52TI6ULVC6J3WQZQCIZVDV5/ODYPSTCUDMKSTYIPTV4CLQ7URIK7XYBJ/YS3VPNVO4B3TOJMEXDGFZQ4TLZGGSRZC.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Switzer";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/HBNTRIISA5MEXGL5WPYI7CV2HIWTDV3Q/YDPDINVT673XLXNSTMLG4JNCZZMVVNPN/Y7SCNZJOT2MW5ADSGOFLDGH4TNL4JCQY.woff2") format("woff2");
+}
+
 @theme inline {
   --font-sans: "Switzer", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-heading: var(--font-sans);
@@ -59,108 +85,127 @@
 }
 
 /*
- * Palette: #181818 ground, #F7F7F7 text, #FF5722 orange (actions, the playhead), #673AB7 purple (people and AI),
- * #FFEB3B yellow (hover and focus). Light mode swaps ground and text. Orange fills carry dark text (white on orange is
- * 2.9:1), and purple used as text on dark is lifted to a lighter tint of itself (the raw purple is 2.4:1 there).
+ * Palette (from the owner's board): near black #151517, plum #2A2429, slate #3E4047, dusty rose #7A5C66,
+ * mauve #B06C96 and pink #E8A9B6. The page is absolute black. Buttons are filled or outlined with a pink to mauve gradient,
+ * and the sidebar and top bar are washed with plum and slate. Gradient fills carry dark text (4.7:1 or better at the mauve end).
  */
 :root {
   color-scheme: light;
-  --background: #f7f7f7;
-  --foreground: #181818;
+  --background: #fbf6f8;
+  --foreground: #1a1316;
   --card: #ffffff;
-  --card-foreground: #181818;
+  --card-foreground: #1a1316;
   --raised: #ffffff;
-  --bg-subtle: rgba(24, 24, 24, 0.04);
+  --bg-subtle: rgba(26, 19, 22, 0.04);
   --popover: #ffffff;
-  --popover-foreground: #181818;
-  --secondary: rgba(24, 24, 24, 0.05);
-  --secondary-foreground: #181818;
-  --muted: rgba(24, 24, 24, 0.05);
-  --muted-foreground: #5c5c5c;
-  --accent: rgba(24, 24, 24, 0.06);
-  --accent-foreground: #181818;
+  --popover-foreground: #1a1316;
+  --secondary: rgba(176, 108, 150, 0.12);
+  --secondary-foreground: #1a1316;
+  --muted: rgba(26, 19, 22, 0.05);
+  --muted-foreground: #6a5a62;
+  --accent: rgba(176, 108, 150, 0.12);
+  --accent-foreground: #1a1316;
   --destructive: #d92d3f;
-  --border: rgba(24, 24, 24, 0.1);
-  --border-strong: rgba(24, 24, 24, 0.2);
-  --input: rgba(24, 24, 24, 0.2);
-  --shadow-color: rgba(24, 24, 24, 0.14);
+  --border: rgba(26, 19, 22, 0.1);
+  --border-strong: rgba(26, 19, 22, 0.2);
+  --input: rgba(26, 19, 22, 0.2);
+  --shadow-color: rgba(26, 19, 22, 0.16);
 
-  --brand: #ff5722;
-  --brand-hover: #ffeb3b;
-  --brand-subtle: rgba(255, 87, 34, 0.12);
-  --brand-ink: #c03a0c;
-  --violet: #673ab7;
-  --violet-subtle: rgba(103, 58, 183, 0.1);
-  --violet-ink: #673ab7;
-  --hover-accent: #673ab7;
+  --brand: #c97a9a;
+  --brand-hover: #e8a9b6;
+  --brand-subtle: rgba(201, 122, 154, 0.16);
+  --brand-ink: #8a3d63;
+  --violet: #b06c96;
+  --violet-subtle: rgba(176, 108, 150, 0.14);
+  --violet-ink: #7d4468;
+  --hover-accent: #8a3d63;
   --primary: var(--brand);
-  --primary-foreground: #181818;
-  --ring: #673ab7;
+  --primary-foreground: #1a1013;
+  --ring: #8a3d63;
 
-  --status-idea-fg: #5c5c5c;
-  --status-idea-bg: rgba(24, 24, 24, 0.07);
-  --status-progress-fg: #b83509;
-  --status-progress-bg: rgba(255, 87, 34, 0.13);
+  --grad-brand: linear-gradient(135deg, #f2bac6 0%, #d98ba6 50%, #b9759f 100%);
+  --grad-edge: linear-gradient(135deg, #e8a9b6, #b06c96);
+  --btn-fill: #ffffff;
+  --btn-fill-hover: #fbeaf0;
+  --chrome-side: linear-gradient(180deg, #f6dbe3 0%, #ecc9d8 55%, #dfb8cc 100%);
+  --chrome-top: linear-gradient(90deg, #f6dbe3 0%, #ecc9d8 100%);
+
+  --status-idea-fg: #6a5a62;
+  --status-idea-bg: rgba(26, 19, 22, 0.07);
+  --status-progress-fg: #8a3d63;
+  --status-progress-bg: rgba(201, 122, 154, 0.18);
   --status-approved-fg: #17693a;
   --status-approved-bg: rgba(34, 160, 90, 0.14);
 
-  --glow-a: rgba(255, 87, 34, 0.1);
-  --glow-b: rgba(103, 58, 183, 0.1);
-
   /* Light glass, drawn with CSS only: small controls get a fill, an edge and an inner highlight; floating panels also blur. */
-  --glass-fill: rgba(255, 255, 255, 0.7);
+  --glass-fill: rgba(255, 255, 255, 0.75);
   --glass-fill-hover: #ffffff;
-  --glass-edge: rgba(24, 24, 24, 0.12);
+  --glass-edge: rgba(26, 19, 22, 0.14);
   --glass-shine: rgba(255, 255, 255, 0.9);
-  --glass-drop: 0 1px 2px rgba(24, 24, 24, 0.06), 0 4px 12px -4px rgba(24, 24, 24, 0.12);
-  --glass-panel: rgba(255, 255, 255, 0.92);
+  --glass-drop: 0 1px 2px rgba(26, 19, 22, 0.06), 0 4px 12px -4px rgba(26, 19, 22, 0.12);
+  --glass-panel: rgba(255, 255, 255, 0.94);
 }
 
 .dark {
   color-scheme: dark;
-  --background: #181818;
-  --foreground: #f7f7f7;
-  --card: #1f1f1f;
-  --card-foreground: #f7f7f7;
-  --raised: #262626;
-  --bg-subtle: rgba(247, 247, 247, 0.05);
-  --popover: #202020;
-  --popover-foreground: #f7f7f7;
-  --secondary: rgba(247, 247, 247, 0.07);
-  --secondary-foreground: #f7f7f7;
-  --muted: rgba(247, 247, 247, 0.06);
-  --muted-foreground: #a3a3a3;
-  --accent: rgba(247, 247, 247, 0.08);
-  --accent-foreground: #f7f7f7;
-  --destructive: #ff5468;
-  --border: rgba(247, 247, 247, 0.09);
-  --border-strong: rgba(247, 247, 247, 0.18);
-  --input: rgba(247, 247, 247, 0.16);
-  --shadow-color: rgba(0, 0, 0, 0.55);
+  --background: #000000;
+  --foreground: #f6eef1;
+  --card: #0f0f11;
+  --card-foreground: #f6eef1;
+  --raised: #17171a;
+  --bg-subtle: rgba(246, 238, 241, 0.05);
+  --popover: #151517;
+  --popover-foreground: #f6eef1;
+  --secondary: rgba(176, 108, 150, 0.2);
+  --secondary-foreground: #f6eef1;
+  --muted: rgba(246, 238, 241, 0.06);
+  --muted-foreground: #a99da3;
+  --accent: rgba(232, 169, 182, 0.12);
+  --accent-foreground: #f6eef1;
+  --destructive: #ff5a6e;
+  --border: rgba(246, 225, 232, 0.1);
+  --border-strong: rgba(246, 225, 232, 0.2);
+  --input: rgba(246, 225, 232, 0.18);
+  --shadow-color: rgba(0, 0, 0, 0.7);
 
-  --brand-subtle: rgba(255, 87, 34, 0.16);
-  --brand-ink: #ff7348;
-  --violet-subtle: rgba(103, 58, 183, 0.28);
-  --violet-ink: #b9a2e6;
-  --hover-accent: #ffeb3b;
-  --ring: #ffeb3b;
+  --brand: #d98ba6;
+  --brand-hover: #f2bac6;
+  --brand-subtle: rgba(217, 139, 166, 0.15);
+  --brand-ink: #f0b6c4;
+  --violet: #b06c96;
+  --violet-subtle: rgba(176, 108, 150, 0.24);
+  --violet-ink: #dda7c6;
+  --hover-accent: #f6c9d4;
+  --primary-foreground: #1a1013;
+  --ring: #f0b6c4;
 
-  --status-idea-fg: #a3a3a3;
-  --status-idea-bg: rgba(247, 247, 247, 0.08);
-  --status-progress-fg: #ff7348;
-  --status-progress-bg: rgba(255, 87, 34, 0.16);
+  --btn-fill: #0a0a0b;
+  --btn-fill-hover: #241a20;
+  --chrome-side: linear-gradient(180deg, #3e4047 0%, #2a2429 48%, #171417 100%);
+  --chrome-top: linear-gradient(90deg, #2a2429 0%, #3e4047 100%);
+
+  --status-idea-fg: #a99da3;
+  --status-idea-bg: rgba(246, 238, 241, 0.08);
+  --status-progress-fg: #f0b6c4;
+  --status-progress-bg: rgba(217, 139, 166, 0.16);
   --status-approved-fg: #5ed08c;
   --status-approved-bg: rgba(94, 208, 140, 0.14);
 
-  --glow-a: rgba(255, 87, 34, 0.1);
-  --glow-b: rgba(103, 58, 183, 0.2);
+  --glass-fill: rgba(246, 238, 241, 0.06);
+  --glass-fill-hover: rgba(246, 238, 241, 0.1);
+  --glass-edge: rgba(246, 225, 232, 0.14);
+  --glass-shine: rgba(255, 255, 255, 0.06);
+  --glass-drop: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 16px -6px rgba(0, 0, 0, 0.7);
+  --glass-panel: rgba(21, 21, 23, 0.94);
+}
 
-  --glass-fill: rgba(247, 247, 247, 0.06);
-  --glass-fill-hover: rgba(247, 247, 247, 0.1);
-  --glass-edge: rgba(247, 247, 247, 0.12);
-  --glass-shine: rgba(255, 255, 255, 0.07);
-  --glass-drop: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px -6px rgba(0, 0, 0, 0.55);
-  --glass-panel: rgba(34, 34, 34, 0.93);
+/* Gradient outline: a dark (or white) fill inside, the pink to mauve gradient as the border. */
+@utility btn-outline {
+  border: 1px solid transparent;
+  background: linear-gradient(var(--btn-fill), var(--btn-fill)) padding-box, var(--grad-edge) border-box;
+}
+@utility btn-outline-hover {
+  background: linear-gradient(var(--btn-fill-hover), var(--btn-fill-hover)) padding-box, var(--grad-edge) border-box;
 }
 
 @utility glass-surface {
@@ -189,11 +234,6 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* Two faint glows in the corners, orange and purple. They are the only gradients in the app. */
-    background-image:
-      radial-gradient(48rem 32rem at -4% -8%, var(--glow-a), transparent 70%),
-      radial-gradient(52rem 36rem at 104% 108%, var(--glow-b), transparent 70%);
-    background-attachment: fixed;
   }
   h1,
   h2,

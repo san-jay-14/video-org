@@ -17,8 +17,15 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Switzer is served by Fontshare. Fetching it through our own origin keeps it working where third-party fonts are blocked.
+  async rewrites() {
+    return [{ source: "/fonts/:a/:b/:file", destination: "https://cdn.fontshare.com/wf/:a/:b/:file" }];
+  },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/fonts/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+    ];
   },
 };
 

@@ -20,7 +20,7 @@ type Props = {
 export function CommentText({ body, onSeek, onTag }: Props) {
   const { all } = usePeople();
   return (
-    <p className="mt-1 text-[13.5px] leading-relaxed break-words whitespace-pre-wrap">
+    <p className="mt-0.5 text-[14px] leading-[1.5] break-words whitespace-pre-wrap">
       {splitMentions(body, all).map((piece, i) => {
         if (piece.mention) {
           return (
@@ -42,7 +42,7 @@ export function CommentText({ body, onSeek, onTag }: Props) {
                   type="button"
                   onClick={() => onSeek(toSeconds(time))}
                   aria-label={`Jump to ${formatTimecode(toSeconds(time))}`}
-                  className="rounded-md bg-brand-subtle px-1 py-px font-semibold tabular-nums text-brand-ink transition-colors hover:bg-brand-hover hover:text-neutral-900"
+                  className="rounded-md bg-brand-subtle px-1 py-px font-semibold tabular-nums text-brand-ink transition-colors hover:bg-brand hover:text-primary-foreground"
                 >
                   {text}
                 </button>

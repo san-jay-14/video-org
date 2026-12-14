@@ -2,7 +2,7 @@
 
 import { memo, useState } from "react";
 import dynamic from "next/dynamic";
-import { Check, Link2, MoreHorizontal } from "lucide-react";
+import { Check, Link2, MessageSquareText, MoreHorizontal, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { Comment } from "@/lib/comments-reducer";
@@ -47,21 +47,17 @@ export const CommentItem = memo(function CommentItem({ comment, replies, meId, a
       data-active={active}
       data-resolved={comment.resolved}
       className={cn(
-        "group/item border-b border-l-[3px] border-l-transparent px-4 py-3.5 transition-colors duration-200 hover:bg-foreground/[0.03] data-[active=true]:border-l-brand data-[active=true]:bg-brand-subtle",
+        "group/item relative border-l-[3px] border-l-transparent px-4 py-2 transition-colors duration-150 hover:bg-foreground/[0.05] data-[active=true]:border-l-brand data-[active=true]:bg-brand-subtle",
         comment.resolved && "opacity-70",
       )}
     >
-      <CommentBody comment={comment} meId={meId} actions={actions} top>
-        <Button variant="ghost" size="xs" onClick={() => setReplying((open) => !open)}>
-          Reply
-        </Button>
-        <Button variant="ghost" size="xs" onClick={() => actions.update(comment.id, { resolved: !comment.resolved })}>
-          {comment.resolved ? "Reopen" : "Resolve"}
-        </Button>
-      </CommentBody>
+      <CommentBody comment={comment} meId={meId} actions={actions} top onReply={() => setReplying((open) => !open)} />
 
       {replies.length > 0 && (
-        <ul className="mt-3 ml-3.5 flex flex-col gap-3 border-l-2 border-violet/40 pl-3.5">
+        <ul className="mt-2 ml-11 flex flex-col gap-2">
+          <li className="-mb-0.5 text-xs font-semibold text-brand-ink">
+            {replies.length} {replies.length === 1 ? "reply" : "replies"}
+          </li>
           {folded > 0 && (
             <li>
               <Button variant="ghost" size="xs" className="-ml-2" onClick={() => setExpanded(true)}>
@@ -70,7 +66,7 @@ export const CommentItem = memo(function CommentItem({ comment, replies, meId, a
             </li>
           )}
           {replies.slice(folded).map((reply) => (
-            <li key={reply.id} id={`comment-${reply.id}`}>
+            <li key={reply.id} id={`comment-${reply.id}`} className="relative">
               <CommentBody comment={reply} meId={meId} actions={actions} />
             </li>
           ))}
@@ -95,13 +91,13 @@ function CommentBody({
   meId,
   actions,
   top,
-  children,
+  onReply,
 }: {
   comment: Comment;
   meId: string;
   actions: CommentActions;
   top?: boolean;
-  children?: React.ReactNode;
+  onReply?: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -109,18 +105,18 @@ function CommentBody({
   const saved = comment.status === "saved";
 
   return (
-    <div className="flex gap-2.5">
+    <div className="flex gap-3">
       <span
         className={cn(
-          "grid size-7 shrink-0 place-items-center rounded-full text-[11px] font-semibold",
+          "grid size-9 shrink-0 place-items-center rounded-lg text-xs font-semibold",
           mine ? "bg-brand-subtle text-brand-ink" : "bg-violet-subtle text-violet-ink",
         )}
       >
         {initials(comment.authorName)}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5 text-sm">
-          <span className="truncate font-semibold">{comment.authorName}</span>
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm">
+          <span className="truncate font-bold">{comment.authorName}</span>
           {mine && <span className="text-xs text-muted-foreground">You</span>}
           {top && comment.timestampSec === null && (
             <span className="rounded-md bg-subtle px-1.5 py-0.5 text-xs font-medium text-muted-foreground">General</span>
@@ -129,7 +125,7 @@ function CommentBody({
             <button
               type="button"
               onClick={() => actions.seek(comment.timestampSec!)}
-              className="rounded-md bg-brand-subtle px-1.5 py-0.5 text-xs font-semibold tabular-nums text-brand-ink transition-colors duration-150 hover:bg-brand-hover hover:text-neutral-900"
+              className="rounded-md bg-brand-subtle px-1.5 py-0.5 text-xs font-semibold tabular-nums text-brand-ink transition-colors duration-150 hover:bg-brand hover:text-primary-foreground"
             >
               {formatTimecode(comment.timestampSec)}
             </button>
@@ -141,7 +137,7 @@ function CommentBody({
             </span>
           )}
           <span
-            className="ml-auto shrink-0 text-xs text-muted-foreground"
+            className="shrink-0 text-xs text-muted-foreground"
             // The exact time is worked out on first hover, not for every row on load.
             onMouseEnter={(event) => {
               event.currentTarget.title ||= new Date(comment.createdAt).toLocaleString();
@@ -150,33 +146,50 @@ function CommentBody({
           >
             {saved ? relativeTime(comment.createdAt) : comment.status === "pending" ? "Sending" : ""}
           </span>
-          {saved && (
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label="Copy link"
-              onClick={() => actions.copyLink(comment.id)}
-              className="opacity-0 group-hover/item:opacity-100 focus-visible:opacity-100 max-lg:opacity-100"
-            >
+        </div>
+
+        {saved && !editing && (
+          <div
+            role="toolbar"
+            aria-label="Note actions"
+            className="absolute -top-3.5 right-3 z-10 flex items-center gap-px rounded-lg border border-(--glass-edge) bg-popover p-0.5 opacity-0 shadow-md transition-opacity duration-100 group-hover/item:opacity-100 focus-within:opacity-100 max-lg:opacity-100"
+          >
+            {top && (
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={comment.resolved ? "Reopen" : "Resolve"}
+                title={comment.resolved ? "Reopen" : "Mark as resolved"}
+                onClick={() => actions.update(comment.id, { resolved: !comment.resolved })}
+              >
+                {comment.resolved ? <RotateCcw /> : <Check />}
+              </Button>
+            )}
+            {top && (
+              <Button variant="ghost" size="icon-xs" aria-label="Reply" title="Reply in thread" onClick={onReply}>
+                <MessageSquareText />
+              </Button>
+            )}
+            <Button variant="ghost" size="icon-xs" aria-label="Copy link" title="Copy link" onClick={() => actions.copyLink(comment.id)}>
               <Link2 />
             </Button>
-          )}
-          {mine && saved && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon-xs" aria-label="Note options">
-                  <MoreHorizontal />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={() => setEditing(true)}>Edit</DropdownMenuItem>
-                <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)}>
-                  Delete
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-        </div>
+            {mine && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon-xs" aria-label="Note options" title="More actions">
+                    <MoreHorizontal />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={() => setEditing(true)}>Edit</DropdownMenuItem>
+                  <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)}>
+                    Delete
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </div>
+        )}
 
         {top && comment.framePath && (
           <button
@@ -212,7 +225,7 @@ function CommentBody({
             </Button>
           </p>
         ) : (
-          saved && !editing && <div className="mt-1 -ml-2 flex items-center">{children}</div>
+          null
         )}
       </div>
 
