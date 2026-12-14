@@ -121,7 +121,7 @@ function ComposerBody({
       )}
 
       {/* One rounded box holds the frame, the text and the tools, as a chat app's message box does. */}
-      <div className="rounded-xl border border-border-strong bg-card transition-[border-color,box-shadow] duration-150 focus-within:border-foreground/50 focus-within:shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_30%,transparent)]">
+      <div className="rounded-xl border border-border-strong bg-card transition-[border-color,box-shadow] duration-150 focus-within:border-foreground/30">
         {attachment && (
           <div className="m-2 mb-0 flex items-start gap-3 rounded-lg border bg-subtle p-2">
             <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-md border bg-black">

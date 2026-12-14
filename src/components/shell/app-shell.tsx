@@ -39,7 +39,7 @@ export function AppShell({ appName, collections, total, user, children }: Props)
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="sticky top-0 hidden h-screen flex-col border-r bg-(image:--chrome-side) lg:flex">
+      <aside className="chrome sticky top-0 hidden h-screen flex-col border-r border-white/10 bg-(image:--chrome-side) lg:flex">
         <div className="flex h-16 shrink-0 items-center">{brand}</div>
         <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <SidebarNav collections={collections} total={total} />
@@ -48,14 +48,14 @@ export function AppShell({ appName, collections, total, user, children }: Props)
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className={cn("sticky top-0 z-10 flex h-16 shrink-0 items-center gap-3 border-b bg-(image:--chrome-top) px-4 lg:px-6", onReview && "lg:hidden")}>
+        <header className={cn("chrome sticky top-0 z-10 flex h-16 shrink-0 items-center gap-3 border-b border-white/10 bg-(image:--chrome-top) px-4 lg:px-6", onReview && "lg:hidden")}>
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu">
                 <Menu />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-[260px] bg-(image:--chrome-side) p-0">
+            <SheetContent side="left" className="chrome w-[260px] bg-(image:--chrome-side) p-0">
               <SheetTitle className="flex h-16 shrink-0 items-center px-5">{appName}</SheetTitle>
               <SheetDescription className="sr-only">Navigate collections</SheetDescription>
               <div className="min-h-0 flex-1 overflow-y-auto">

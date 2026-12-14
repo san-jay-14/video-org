@@ -127,8 +127,9 @@
   --grad-edge: linear-gradient(135deg, #e8a9b6, #b06c96);
   --btn-fill: #ffffff;
   --btn-fill-hover: #fbeaf0;
-  --chrome-side: linear-gradient(180deg, #f6dbe3 0%, #ecc9d8 55%, #dfb8cc 100%);
-  --chrome-top: linear-gradient(90deg, #f6dbe3 0%, #ecc9d8 100%);
+  --chrome-side: radial-gradient(120% 55% at 0% 0%, rgba(255, 255, 255, 0.45), transparent 65%), linear-gradient(175deg, #f4bccb 0%, #e5a3c2 48%, #c98ab4 100%);
+  --chrome-top: linear-gradient(90deg, #f4bccb 0%, #e5a3c2 55%, #d393b9 100%);
+  --chrome-muted: #3d2a35;
 
   --status-idea-fg: #6a5a62;
   --status-idea-bg: rgba(26, 19, 22, 0.07);
@@ -181,8 +182,9 @@
 
   --btn-fill: #0a0a0b;
   --btn-fill-hover: #241a20;
-  --chrome-side: linear-gradient(180deg, #3e4047 0%, #2a2429 48%, #171417 100%);
-  --chrome-top: linear-gradient(90deg, #2a2429 0%, #3e4047 100%);
+  --chrome-side: radial-gradient(120% 50% at 0% 0%, rgba(232, 169, 182, 0.22), transparent 65%), linear-gradient(175deg, #85527a 0%, #6a4764 42%, #3e4047 100%);
+  --chrome-top: linear-gradient(90deg, #7d5272 0%, #6a4764 50%, #54404f 100%);
+  --chrome-muted: #f6ecf1;
 
   --status-idea-fg: #a99da3;
   --status-idea-bg: rgba(246, 238, 241, 0.08);
@@ -250,10 +252,24 @@
   }
 }
 
-/* One focus style everywhere: 2px ring, 2px offset (yellow on dark, purple on light). Unlayered so it wins over component utilities. */
+/*
+ * Keyboard focus gets a thin, soft ring. Text fields, the selects and the message box show focus with a faint
+ * one-pixel outline, so clicking into one does not draw a bright frame but keyboard focus is still visible. Unlayered so it wins over utilities.
+ */
 :focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+  outline: 1.5px solid color-mix(in srgb, var(--ring) 60%, transparent);
+  outline-offset: 1px;
+}
+input:not([type="checkbox"], [type="radio"]):focus-visible,
+textarea:focus-visible,
+[role="combobox"]:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--ring) 35%, transparent);
+  outline-offset: 0;
+}
+
+/* The sidebar and the top bars sit on the colourful gradient, so their quiet text is lifted to stay readable. */
+.chrome {
+  --muted-foreground: var(--chrome-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
